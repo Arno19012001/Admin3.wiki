@@ -11,7 +11,14 @@
 
 Nom d'utilisateur Pfsense : **admin**
 
-### Configuration interfaces
+### Configuration du firewall
 
-P8
+**OPT2**
+Voir pdf labo1
+DHCP voir labo1
+
+### Bridge configuration
+
+
+
 
