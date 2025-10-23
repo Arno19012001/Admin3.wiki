@@ -1,10 +1,73 @@
-# **Notre Documentation pour le Laboratoire 1**
+# **Documentation du labo 1 - Groupe 27**
 
-## **Partie 1 : Déploiement et Configuration de notre Firewall pfSense (`fwns2701`)**
+**Auteurs** : Arno & Clément
+
+**Date** : 23 octobre 2025
+
+## **Infrastructure**
+
+### **1. Introduction et Objectif**
+
+Ce document décrit l'état actuel de notre infrastructure de laboratoire. L'objectif de ce projet est de construire une infrastructure serveur complète, segmentée et gérable, en partant des briques de base du réseau jusqu'au déploiement de services applicatifs.
+
+À ce stade, nous avons mis en place la fondation de notre réseau avec un pare-feu pfSense et notre premier hyperviseur Proxmox. L'infrastructure est prête à accueillir ses premières machines virtuelles.
+
+### **2. Architecture et Schéma Réseau**
+
+Notre infrastructure est hébergée au sein de l'environnement de virtualisation de l'EPHEC. L'accès se fait via un serveur de rebond (Jump Server) qui nous donne une porte d'entrée sécurisée vers notre réseau de management.
+
+Le cœur de notre réseau est notre pare-feu `fwns2701` (pfSense), qui route le trafic entre notre réseau WAN (accès externe), notre réseau de Management (pour administrer les équipements) et nos réseaux de VMs.
+
+Notre hyperviseur `hyps2701` (Proxmox) est connecté à la fois au réseau de management pour son administration et à un réseau dédié aux VMs.
+
+**(Nous allons insérer ici un schéma réalisé avec un outil comme `draw.io` ou `Lucidchart` pour visualiser les connexions décrites ci-dessous)**
+
+### **3. Plan d'Adressage IP**
+
+| Réseau (Nom logique) | Description | Adresse Réseau / CIDR | Passerelle par Défaut | Adresses Statiques Notables |
+| :--- | :--- | :--- | :--- | :--- |
+| **WAN (`stuWan`)** | Segment réseau pour l'accès externe. | `172.31.90.0/24` | `172.31.90.254` | `172.31.90.27` (Interface WAN de pfSense) |
+| **Management (`stuMgm`)** | Réseau d'administration de nos équipements. | `172.31.80.0/24` | `172.31.80.254` | `172.31.80.227` (Interface MGM de pfSense) <br> `172.31.80.27` (Interface de Management de Proxmox) |
+| **VMs - VLAN 270 (`LAN_VMs`)** | Réseau principal pour nos machines virtuelles. | `10.27.0.0/24` | `10.27.0.254` | `10.27.0.254` (Interface VLAN de pfSense) <br> `10.27.0.253` (IP de test sur Proxmox) |
+
+### **4. Description des Composants Actifs**
+
+#### **a) Pare-feu / Routeur : `fwns2701`**
+
+* **Système** : pfSense Community Edition
+* **Rôle** : C'est le routeur central de notre infrastructure. Il assure les fonctions de pare-feu, de passerelle par défaut pour nos réseaux internes, et de serveur DHCP pour le réseau des VMs.
+* **Interfaces Réseau** :
+  * **WAN (`vtnet0`)** : Connectée au `stuWan`, avec l'IP `172.31.90.27`. C'est notre porte de sortie vers l'extérieur.
+  * **MGM (`vtnet1`)** : Connectée au `stuMgm`, avec l'IP `172.31.80.227`. C'est par cette interface que nous accédons à l'interface web de pfSense.
+  * **VMNET (`vtnet2`)** : Connectée au `stuVmNet`. Cette interface physique sert de "tronc" pour nos VLANs.
+  * **LAN_VMs (VLAN 270 sur `vtnet2`)** : Interface virtuelle pour notre réseau de VMs, avec l'IP `10.27.0.254`. Elle sert de passerelle pour toutes les VMs de ce réseau.
+* **Services Actifs** :
+  * **DHCP Server** : Activé sur l'interface `OPT2`, distribue des adresses dans la plage `10.27.0.50` à `10.27.0.100`.
+
+#### **b) Hyperviseur : `hyps2701`**
+
+* **Système** : Proxmox Virtual Environment
+* **Rôle** : C'est notre serveur de virtualisation. Il hébergera toutes nos futures machines virtuelles (serveurs web, contrôleurs de domaine, etc.).
+* **Configuration Réseau** :
+  * **Interface de Management (`vmbr0`)** : Dispose de l'IP `172.31.80.27` sur le réseau de management, ce qui nous permet de l'administrer via l'interface web `https://172.31.80.27:8006`.
+  * **Bridge VMs (`vmnets`)** : Un bridge Linux configuré en mode "VLAN aware" et connecté à l'interface physique qui est sur le réseau `stuVmNet`. Il agit comme un commutateur virtuel pour nos VMs.
+* **Configuration du Stockage** :
+  * **Pool ZFS (`zfs-data`)** : Un volume de stockage principal configuré en **miroir (RAID 1)** à partir de deux disques durs virtuels de 16Go. C'est ici que les disques de nos VMs seront stockés pour garantir la redondance.
+  * **Stockage Local (`local`)** : Utilisé pour stocker les images ISO (comme celle de Debian que nous avons téléchargée) et les sauvegardes.
+
+### **5. État Actuel et Validation**
+
+L'infrastructure de base est actuellement **opérationnelle**. La communication entre notre hyperviseur Proxmox et notre pare-feu pfSense via le VLAN 270 a été **validée avec succès** par un test de ping.
+
+Nous disposons d'une fondation réseau saine et d'un hyperviseur prêt à l'emploi avec un stockage redondant. La prochaine étape est le déploiement de notre première machine virtuelle sur ce socle.
+
+## **Documentation**
+
+### **Partie 1 : Déploiement et Configuration de notre Firewall pfSense (`fwns2701`)**
 
 Pour cette première partie, notre objectif est de mettre en place le routeur principal de notre infrastructure. Il va gérer les accès externes et les différents réseaux que nous allons créer.
 
-### **A. Pré-requis et Connexion**
+#### **A. Pré-requis et Connexion**
 
 1. **Accès à l'environnement** : Pour commencer, nous nous sommes connectés en RDP depuis une machine de l'EPHEC au serveur de rebond de notre groupe (groupe 27). L'adresse que nous avons utilisée est `193.190.65.82:33896` (si ça ne marche pas, il faut utiliser l'adresse `193.190.65.82:33894`).
 2. **Accès à Proxmox** : Une fois sur le jump server, nous avons ouvert un navigateur sur l'adresse `https://hyp-01.lab.ephec-ti.be`.
@@ -12,7 +75,7 @@ Pour cette première partie, notre objectif est de mettre en place le routeur pr
     * Utilisateur : `stu27`
     * Mot de passe : `Test1234!` (Nous l'avons bien entendu changé par `********************`)
 
-### **B. Installation de pfSense (via la console Proxmox)**
+#### **B. Installation de pfSense (via la console Proxmox)**
 
 1. **Démarrage** : Nous avons allumé notre machine virtuelle `fwns2701` via <https://hyp-01.lab.ephec-ti.be>.
 2. **Identification des interfaces** : Nous avons vérifié l'onglet `Hardware` de la VM pour identifier les réseaux virtuels (`bridge`) connectés à chaque interface :
@@ -27,7 +90,7 @@ Pour cette première partie, notre objectif est de mettre en place le routeur pr
     * Choix de "Install".
     * Nous avons continué avec les options par défaut jusqu'à la fin.
 4. **Redémarrage** : Une fois l'installation terminée, nous avons choisi `Reboot`.
-### **C. Configuration Initiale de pfSense (via la console)**
+#### **C. Configuration Initiale de pfSense (via la console)**
 
 Après le redémarrage, nous avons configuré les interfaces depuis la console.
 
@@ -57,7 +120,7 @@ Après le redémarrage, nous avons configuré les interfaces depuis la console.
     
 <img alt="image" src="https://github.com/user-attachments/assets/4605b5cb-936a-4b45-b374-b768c737e7f2" />
 
-### **D. Configuration Avancée de pfSense (via l'interface graphique)**
+#### **D. Configuration Avancée de pfSense (via l'interface graphique)**
 
 Nous nous sommes connectés à l'interface web via `http://172.31.80.227` depuis le jump server, avec les identifiants par défaut : `admin` / `pfsense`.
 
@@ -97,17 +160,17 @@ Nous nous sommes connectés à l'interface web via `http://172.31.80.227` depuis
 
 ---
 
-## **Partie 2 : Installation de notre Proxmox (`hyp2701`)**
+### **Partie 2 : Installation de notre Proxmox (`hyp2701`)**
 
 Maintenant que notre routeur pfSense est prêt, nous allons passer à la deuxième grande étape : l'installation de notre propre hyperviseur Proxmox.
 
-### **A. Lancement et Installation**
+#### **A. Lancement et Installation**
 
 1. Sur `hyp-01.lab.ephec-ti.be`, nous allons démarrer notre VM `hyp2701`.
 2. Nous lancerons l'installation via la console en choisissant l'option graphique (`Install Proxmox VE (Graphical)`).
 3. Lors du choix du disque, nous ferons bien attention à sélectionner le disque de 8Go.
 
-### **B. Configuration Réseau (pendant l'installation)**
+#### **B. Configuration Réseau (pendant l'installation)**
 
 C'est l'étape cruciale pour laquelle nous devrons être attentifs.
 
@@ -122,7 +185,7 @@ C'est l'étape cruciale pour laquelle nous devrons être attentifs.
 
 <img alt="Capture d’écran du 2025-10-23 15-59-16" src="https://github.com/user-attachments/assets/9ab73776-f217-47cb-bf8a-2feb8ca70788" />
 
-### **C. Première Connexion et Configuration de Proxmox**
+#### **C. Première Connexion et Configuration de Proxmox**
 
 Une fois l'installation terminée et la machine redémarrée, nous allons nous connecter à notre propre instance Proxmox pour la configurer.
 
@@ -132,7 +195,7 @@ Une fois l'installation terminée et la machine redémarrée, nous allons nous c
 
 <img alt="Capture d’écran du 2025-10-23 16-09-51" src="https://github.com/user-attachments/assets/12a6dde4-1dd8-4c7d-9db7-499951701757" />
 
-### **D. Configuration du Réseau pour les VMs**
+#### **D. Configuration du Réseau pour les VMs**
 
 Notre première tâche de configuration est de créer le réseau virtuel qui accueillera nos futures VMs. Ce réseau doit être capable de comprendre les VLANs pour communiquer avec notre pfSense.
 
@@ -151,7 +214,7 @@ Notre première tâche de configuration est de créer le réseau virtuel qui acc
 
 3. **Application de la configuration** : Après avoir créé le bridge, une note en rouge apparaît en haut de la page. **Il est crucial de cliquer sur `Apply Configuration`** pour que les changements soient pris en compte.
 
-### **E. Configuration de notre Stockage**
+#### **E. Configuration de notre Stockage**
 
 Nous allons maintenant configurer notre espace de stockage pour les VMs en utilisant ZFS en miroir (RAID 1) pour assurer la redondance des données.
 
@@ -175,7 +238,7 @@ Nous allons maintenant configurer notre espace de stockage pour les VMs en utili
 
 <img alt="Capture d’écran du 2025-10-23 16-22-35" src="https://github.com/user-attachments/assets/015f5085-c369-4cc2-bb7a-c186a77e475e" />
 
-### **F. Validation de la Configuration Réseau (VLAN)**
+#### **F. Validation de la Configuration Réseau (VLAN)**
 
 C'est l'heure du test ! Nous allons vérifier que notre Proxmox peut communiquer avec notre pfSense à travers le VLAN que nous avons configuré.
 
