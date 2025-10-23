@@ -84,3 +84,32 @@ Nous nous sommes connectés à l'interface web via `http://172.31.80.227` depuis
     > `[Ici, nous allons ajouter notre capture d'écran de la règle de pare-feu]`
 
 ---
+
+## **Partie 2 : Installation de notre Proxmox (`hyp2701`)**
+
+Maintenant que notre routeur pfSense est prêt, nous allons passer à la deuxième grande étape : l'installation de notre propre hyperviseur Proxmox.
+
+### **A. Lancement et Installation**
+
+1. Sur `hyp-01.lab.ephec-ti.be`, nous allons démarrer notre VM `hyp2701`.
+2. Nous lancerons l'installation via la console en choisissant l'option graphique (`Install Proxmox VE (Graphical)`).
+3. Lors du choix du disque, nous ferons bien attention à sélectionner le disque de 8Go.
+
+### **B. Configuration Réseau (pendant l'installation)**
+
+C'est l'étape cruciale pour laquelle nous devrons être attentifs.
+
+1. **Interface de Management** : Nous avons déjà identifié dans l'onglet `Hardware` de la VM la carte réseau connectée au `bridge` **`stuMgm`**. C'est celle que nous sélectionnerons.
+2. **Paramètres IP** : Voici les informations que nous allons entrer :
+    * **Hostname (FQDN)** : `hyps2701.lab.ephec-ti.be`
+    * **IP Address** : `172.31.80.27/24`
+    * **Gateway** : `172.31.80.254`
+    * **DNS Server** : `172.31.80.254`
+
+Une fois notre Proxmox installé, voici les prochaines étapes que nous suivrons :
+
+1. Nous connecter à notre propre Proxmox via `https://172.31.80.27:8006`.
+2. Créer un Linux Bridge `vmnets`, le rendre "VLAN aware" et le lier à l'interface physique du réseau `stuVmNet`.
+3. Configurer notre stockage ZFS en RAID 1 (miroir).
+4. Télécharger une image ISO de Debian sur notre stockage.
+5. Valider notre configuration VLAN en créant une interface sur Proxmox pour tester le ping vers notre pfSense (`10.27.0.254`).
