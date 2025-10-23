@@ -1,24 +1,86 @@
-### Etapes d'installation Pfsense
-1.  copyright : accept
-2.  Installer pfsense ----> OK
-3.  Sélection de l'interface WAN : **net0**
-4.  D'abord aller sur DHCP puis mettre l'adresse IP **172.31.90.27/24**, la default-gateway **172.31.90.254** et le DNS server **172.31.90.54** et appuyez sur OK
-5.  Interface LAN on **skip** et puis que des enter jusqu'à la fin
-6.  Cliquez sur **Reboot**
-7.  Assignez **WAN à vtnet0**, **LAN à vtnet1** et **OPT1 à vtnet2**
-8.  Appuyez sur **2** pour set les interfaces : choisir l'interface WAN, dire **non pour DHCP** et ensuite mettre l'adresse IP suivi du mask **172.31.90.27/24**. Ensuite mettre la **Gateway 172.31.90.254** et acceptez le fait de mettre la gateway par défaut. DHCP IPV6 ----> **non et mettre non jusqu'à la fin**.
-9.  Répétez le même processus avec l'interface **LAN** mais en mettant l'adresse **172.31.80.227/24**
+# **Notre Documentation pour le Laboratoire 1**
 
-Nom d'utilisateur Pfsense : **admin**
+## **Partie 1 : Déploiement et Configuration de notre Firewall pfSense (`fwns2701`)**
 
-### Configuration du firewall
+Pour cette première partie, notre objectif est de mettre en place le routeur principal de notre infrastructure. Il va gérer les accès externes et les différents réseaux que nous allons créer.
 
-**OPT2**
-Voir pdf labo1
-DHCP voir labo1
+### **A. Pré-requis et Connexion**
 
-### Bridge configuration
+1. **Accès à l'environnement** : Pour commencer, nous nous sommes connectés en RDP depuis une machine de l'EPHEC au serveur de rebond de notre groupe (groupe 27). L'adresse que nous avons utilisée est `193.190.65.82:33896` (si ça ne marche pas, il faut utiliser l'adresse `193.190.65.82:33894`).
+2. **Accès à Proxmox** : Une fois sur le jump server, nous avons ouvert un navigateur sur l'adresse `https://hyp-01.lab.ephec-ti.be`.
+3. **Identification** : Nous nous sommes connectés avec nos identifiants :
+    * Utilisateur : `stu27`
+    * Mot de passe : `Test1234!` (Nous l'avons bien entendu changé par `********************`)
 
+### **B. Installation de pfSense (via la console Proxmox)**
 
+1. **Démarrage** : Nous avons allumé notre machine virtuelle `fwns2701` via <https://hyp-01.lab.ephec-ti.be>.
+2. **Identification des interfaces** : Nous avons vérifié l'onglet `Hardware` de la VM pour identifier les réseaux virtuels (`bridge`) connectés à chaque interface :
+    * `net0` est sur `stuWan` (ce sera notre interface WAN).
+    * `net1` est sur `stuMgm` (ce sera notre interface de Management).
+    * `net2` est sur `stuVmNet` (ce sera le réseau pour nos futures VMs).
+    > `[Ici, nous allons ajouter notre capture d'écran de l'onglet 'Hardware' de la VM fwns2701]`
+3. **Lancement de l'installation** : Dans la console de la VM, nous avons suivi l'installeur :
+    * Acceptation des conditions d'utilisation.
+    * Choix de "Install".
+    * Nous avons continué avec les options par défaut jusqu'à la fin.
+4. **Redémarrage** : Une fois l'installation terminée, nous avons choisi `Reboot`.
+### **C. Configuration Initiale de pfSense (via la console)**
 
+Après le redémarrage, nous avons configuré les interfaces depuis la console.
 
+1. **Assignation des VLANs** : pfSense nous a demandé si nous voulions configurer des VLANs, nous avons répondu `n` (non).
+2. **Assignation des Interfaces** : Nous les avons assignées comme suit :
+    * Interface **WAN** : `vtnet0` (correspondant à `net0`).
+    * Interface **LAN** : `vtnet1`.
+    * Interface optionnelle **OPT1** : `vtnet2`.
+    * Nous avons ensuite validé ce choix.
+    > `[Ici, nous allons ajouter notre capture d'écran de l'assignation des interfaces]`
+3. **Configuration des Adresses IP** :
+    * Dans le menu principal, nous avons choisi l'option `2) Set interface(s) IP address`.
+    * **Configuration de l'interface WAN (1)** :
+        * Configure IPv4 address via DHCP? -> `n`
+        * Enter the new WAN IPv4 address -> `172.31.90.27/24`
+        * Enter the new WAN IPv4 upstream gateway address -> `172.31.90.254`
+        * Configure IPv6? -> `n`
+        * Enable DHCP server on WAN? -> `n`
+    * **Configuration de l'interface LAN (2)** :
+        * Configure IPv4 address via DHCP? -> `n`
+        * Enter the new LAN IPv4 address -> `172.31.80.227/24`
+        * Pour la Gateway, nous avons simplement appuyé sur `Entrée`.
+        * Configure IPv6? -> `n`
+        * Enable DHCP server on LAN? -> `n`
+    > `[Ici, nous allons ajouter notre capture d'écran du menu pfSense avec nos IP configurées]`
+
+### **D. Configuration Avancée de pfSense (via l'interface graphique)**
+
+Nous nous sommes connectés à l'interface web via `http://172.31.80.227` depuis le jump server, avec les identifiants par défaut : `admin` / `pfsense`.
+
+1. **Renommage des Interfaces** :
+    * Dans `Interfaces > Assignments`, nous avons renommé `LAN` en `MGM` et `OPT1` en `VMNET` pour que ce soit plus clair pour nous.
+    > `[Ici, nous allons ajouter notre capture d'écran de la page 'Interface Assignments']`
+2. **Création du VLAN pour nos VMs** :
+    * Nous sommes allés dans `Interfaces > Assignments`, onglet `VLANs`, et nous avons cliqué sur `Add`.
+    * Parent Interface : `VMNET`.
+    * VLAN Tag : `270` (format `GID0` pour notre groupe 27).
+    * Nous avons sauvegardé.
+3. **Création et Activation de notre nouvelle interface "LAN des VMs"** :
+    * De retour dans `Interfaces > Assignments`, nous avons ajouté le VLAN que nous venions de créer comme nouvelle interface (`OPT2`).
+    * Nous avons cliqué sur `OPT2` pour la configurer :
+        * Coché `Enable interface`.
+        * Description : `OPT2`.
+        * IPv4 Configuration Type : `Static IPv4`.
+        * IPv4 Address : `10.27.0.254/24`.
+        * Nous avons sauvegardé et appliqué les changements.
+    > `[Ici, nous allons ajouter notre capture d'écran de la configuration de l'interface LAN_VMs]`
+4. **Activation du DHCP pour nos VMs** :
+    * Dans `Services > DHCP Server`, onglet `OPT2`, nous avons activé le service.
+    * Nous avons défini une plage d'adresses de `10.27.0.50` à `10.27.0.100` et sauvegardé.
+    * Dans `System > Advanced > Networking`, choisir `Kea DHCP` pour le `Serveur Backend`.
+    > `[Ici, nous allons ajouter notre capture d'écran de la configuration du DHCP]`
+5. **Création de la Règle de Pare-feu** :
+    * Dans `Firewall > Rules`, onglet `OPT2`, nous avons ajouté une règle `Pass` pour le protocole `Any` depuis n'importe quelle source vers n'importe quelle destination, afin de tout autoriser pour le moment.
+    * Nous avons sauvegardé et appliqué.
+    > `[Ici, nous allons ajouter notre capture d'écran de la règle de pare-feu]`
+
+---
