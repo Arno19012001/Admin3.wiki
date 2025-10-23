@@ -92,7 +92,8 @@ Nous nous sommes connectés à l'interface web via `http://172.31.80.227` depuis
 5. **Création de la Règle de Pare-feu** :
     * Dans `Firewall > Rules`, onglet `OPT2`, nous avons ajouté une règle `Pass` pour le protocole `Any` depuis n'importe quelle source vers n'importe quelle destination, afin de tout autoriser pour le moment.
     * Nous avons sauvegardé et appliqué.
-    > `[Ici, nous allons ajouter notre capture d'écran de la règle de pare-feu]`
+    
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/f5719487-20ef-4963-b749-aa614f3df730" />
 
 ---
 
