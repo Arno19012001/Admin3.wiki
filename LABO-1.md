@@ -6,6 +6,10 @@
 
 ## **Infrastructure**
 
+### **0. Schéma**
+
+![labo1](https://github.com/user-attachments/assets/0794c907-c799-433c-a283-72a542a5a23b)
+
 ### **1. Introduction et Objectif**
 
 Ce document décrit l'état actuel de notre infrastructure de laboratoire. L'objectif de ce projet est de construire une infrastructure serveur complète, segmentée et gérable, en partant des briques de base du réseau jusqu'au déploiement de services applicatifs.
