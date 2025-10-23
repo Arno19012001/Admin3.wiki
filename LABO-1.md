@@ -118,9 +118,15 @@ C'est l'étape cruciale pour laquelle nous devrons être attentifs.
     * **Gateway** : `172.31.80.254`
     * **DNS Server** : `172.31.80.254`
 
+<img alt="Capture d’écran du 2025-10-23 15-59-01" src="https://github.com/user-attachments/assets/2b156f95-84c7-4fbb-b8ff-99a4fe2a4873" />
+
+<img alt="Capture d’écran du 2025-10-23 15-59-16" src="https://github.com/user-attachments/assets/9ab73776-f217-47cb-bf8a-2feb8ca70788" />
+
 Une fois notre Proxmox installé, voici les prochaines étapes que nous suivrons :
 
 1. Nous connecter à notre propre Proxmox via `https://172.31.80.27:8006`.
+
+
 2. Créer un Linux Bridge `vmnets`, le rendre "VLAN aware" et le lier à l'interface physique du réseau `stuVmNet`.
 3. Configurer notre stockage ZFS en RAID 1 (miroir).
 4. Télécharger une image ISO de Debian sur notre stockage.
