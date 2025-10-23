@@ -79,7 +79,9 @@ Nous nous sommes connectés à l'interface web via `http://172.31.80.227` depuis
         * IPv4 Configuration Type : `Static IPv4`.
         * IPv4 Address : `10.27.0.254/24`.
         * Nous avons sauvegardé et appliqué les changements.
-    > `[Ici, nous allons ajouter notre capture d'écran de la configuration de l'interface LAN_VMs]`
+    
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/de7876a4-c9e3-4df6-a626-39d42efd5919" />
+
 4. **Activation du DHCP pour nos VMs** :
     * Dans `Services > DHCP Server`, onglet `OPT2`, nous avons activé le service.
     * Nous avons défini une plage d'adresses de `10.27.0.50` à `10.27.0.100` et sauvegardé.
