@@ -86,7 +86,9 @@ Nous nous sommes connectés à l'interface web via `http://172.31.80.227` depuis
     * Dans `Services > DHCP Server`, onglet `OPT2`, nous avons activé le service.
     * Nous avons défini une plage d'adresses de `10.27.0.50` à `10.27.0.100` et sauvegardé.
     * Dans `System > Advanced > Networking`, choisir `Kea DHCP` pour le `Serveur Backend`.
-    > `[Ici, nous allons ajouter notre capture d'écran de la configuration du DHCP]`
+    
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/d880dafa-44b2-447a-a0b4-efae9ed46911" />
+
 5. **Création de la Règle de Pare-feu** :
     * Dans `Firewall > Rules`, onglet `OPT2`, nous avons ajouté une règle `Pass` pour le protocole `Any` depuis n'importe quelle source vers n'importe quelle destination, afin de tout autoriser pour le moment.
     * Nous avons sauvegardé et appliqué.
