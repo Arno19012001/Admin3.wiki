@@ -19,7 +19,9 @@ Pour cette première partie, notre objectif est de mettre en place le routeur pr
     * `net0` est sur `stuWan` (ce sera notre interface WAN).
     * `net1` est sur `stuMgm` (ce sera notre interface de Management).
     * `net2` est sur `stuVmNet` (ce sera le réseau pour nos futures VMs).
-    > `[Ici, nous allons ajouter notre capture d'écran de l'onglet 'Hardware' de la VM fwns2701]`
+    
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/3ab4e883-b582-4d8a-9341-aec962512d69" />
+
 3. **Lancement de l'installation** : Dans la console de la VM, nous avons suivi l'installeur :
     * Acceptation des conditions d'utilisation.
     * Choix de "Install".
@@ -35,7 +37,9 @@ Après le redémarrage, nous avons configuré les interfaces depuis la console.
     * Interface **LAN** : `vtnet1`.
     * Interface optionnelle **OPT1** : `vtnet2`.
     * Nous avons ensuite validé ce choix.
-    > `[Ici, nous allons ajouter notre capture d'écran de l'assignation des interfaces]`
+   
+<img width="840" height="400" alt="Capture d'écran 2025-10-23 171917" src="https://github.com/user-attachments/assets/30607e02-32da-40c5-9ec7-9c8383b7b1d1" />
+
 3. **Configuration des Adresses IP** :
     * Dans le menu principal, nous avons choisi l'option `2) Set interface(s) IP address`.
     * **Configuration de l'interface WAN (1)** :
@@ -50,7 +54,8 @@ Après le redémarrage, nous avons configuré les interfaces depuis la console.
         * Pour la Gateway, nous avons simplement appuyé sur `Entrée`.
         * Configure IPv6? -> `n`
         * Enable DHCP server on LAN? -> `n`
-    > `[Ici, nous allons ajouter notre capture d'écran du menu pfSense avec nos IP configurées]`
+    
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/4605b5cb-936a-4b45-b374-b768c737e7f2" />
 
 ### **D. Configuration Avancée de pfSense (via l'interface graphique)**
 
@@ -58,7 +63,9 @@ Nous nous sommes connectés à l'interface web via `http://172.31.80.227` depuis
 
 1. **Renommage des Interfaces** :
     * Dans `Interfaces > Assignments`, nous avons renommé `LAN` en `MGM` et `OPT1` en `VMNET` pour que ce soit plus clair pour nous.
-    > `[Ici, nous allons ajouter notre capture d'écran de la page 'Interface Assignments']`
+    
+<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/25ff8c75-bf2e-415e-bf30-1dcf864027d7" />
+
 2. **Création du VLAN pour nos VMs** :
     * Nous sommes allés dans `Interfaces > Assignments`, onglet `VLANs`, et nous avons cliqué sur `Add`.
     * Parent Interface : `VMNET`.
