@@ -122,12 +122,87 @@ C'est l'étape cruciale pour laquelle nous devrons être attentifs.
 
 <img alt="Capture d’écran du 2025-10-23 15-59-16" src="https://github.com/user-attachments/assets/9ab73776-f217-47cb-bf8a-2feb8ca70788" />
 
-Une fois notre Proxmox installé, voici les prochaines étapes que nous suivrons :
+### **C. Première Connexion et Configuration de Proxmox**
 
-1. Nous connecter à notre propre Proxmox via `https://172.31.80.27:8006`.
+Une fois l'installation terminée et la machine redémarrée, nous allons nous connecter à notre propre instance Proxmox pour la configurer.
 
+1. **Accès à notre Proxmox** : Depuis le jump server, nous ouvrons un nouvel onglet dans le navigateur et nous nous connectons à l'adresse de management de notre hyperviseur : `https://172.31.80.27:8006`.
+    * **Note de sécurité** : Le navigateur affichera un avertissement de sécurité car le certificat SSL est auto-signé. Nous cliquons sur "Avancé" puis "Continuer vers le site" pour accepter le risque.
+2. **Identification** : Nous utilisons l'utilisateur `root` et le mot de passe que nous avons défini lors de l'installation.
 
-2. Créer un Linux Bridge `vmnets`, le rendre "VLAN aware" et le lier à l'interface physique du réseau `stuVmNet`.
-3. Configurer notre stockage ZFS en RAID 1 (miroir).
-4. Télécharger une image ISO de Debian sur notre stockage.
-5. Valider notre configuration VLAN en créant une interface sur Proxmox pour tester le ping vers notre pfSense (`10.27.0.254`).
+<img alt="Capture d’écran du 2025-10-23 16-09-51" src="https://github.com/user-attachments/assets/12a6dde4-1dd8-4c7d-9db7-499951701757" />
+
+### **D. Configuration du Réseau pour les VMs**
+
+Notre première tâche de configuration est de créer le réseau virtuel qui accueillera nos futures VMs. Ce réseau doit être capable de comprendre les VLANs pour communiquer avec notre pfSense.
+
+1. **Navigation** : Dans le menu de gauche, nous sélectionnons notre serveur `hyps2701`, puis nous allons dans `System > Network`.
+2. **Création du Linux Bridge** :
+    * Nous cliquons sur `Create > Linux Bridge`.
+    * Nous remplissons les champs comme suit :
+        * **Name** : `vmnets`
+        * **VLAN aware** : Nous cochons cette case. C'est l'option la plus importante, elle active la reconnaissance des tags VLAN.
+        * **Bridge ports** : Nous entrons ici le nom de l'interface réseau physique connectée au réseau `stuVmNet`. Pour le savoir, nous pouvons vérifier dans l'onglet `Hardware` de notre VM `hyp2701` (sur l'hyperviseur principal `hyp-01`) à quelle interface (`net0`, `net1`, etc.) correspond ce réseau. Ce sera probablement `ens19` ou un nom similaire.
+        * Nous laissons les champs IP et Gateway vides, car ce bridge ne sert que de commutateur virtuel.
+    
+<img alt="Capture d’écran du 2025-10-23 16-13-04" src="https://github.com/user-attachments/assets/4d65805d-ddc5-4052-96b2-6462039b6849" />
+
+<img alt="Capture d’écran du 2025-10-23 16-17-56" src="https://github.com/user-attachments/assets/06347997-822b-4346-9b06-0415b318010d" />
+
+3. **Application de la configuration** : Après avoir créé le bridge, une note en rouge apparaît en haut de la page. **Il est crucial de cliquer sur `Apply Configuration`** pour que les changements soient pris en compte.
+
+### **E. Configuration de notre Stockage**
+
+Nous allons maintenant configurer notre espace de stockage pour les VMs en utilisant ZFS en miroir (RAID 1) pour assurer la redondance des données.
+
+1. **Création du volume ZFS** :
+    * Nous sélectionnons notre serveur `hyps2701`, puis nous allons dans `Disks > ZFS`.
+    * Nous cliquons sur `Create: ZFS`.
+    * Dans la nouvelle fenêtre :
+        * **Name** : Nous le nommons `zfs-data` (ou un autre nom clair).
+        * **RAID Level** : Nous choisissons `Mirror`.
+        * **Disks** : Nous cochons les deux disques de 16G disponibles (ex: `/dev/vdb` et `/dev/vdc`).
+    * Nous cliquons sur `Create`. Proxmox va préparer les disques et créer le pool ZFS.
+
+<img alt="Capture d’écran du 2025-10-23 16-20-11" src="https://github.com/user-attachments/assets/fffb3070-d32c-4756-9736-02ccdd47c170" />
+
+2. **Téléchargement de l'image ISO de Debian** :
+    * Pour installer nos VMs, nous avons besoin d'une image d'installation. Nous allons la télécharger directement sur Proxmox.
+    * Dans le menu de gauche, nous sélectionnons le stockage `local (hyps2701)`, puis `ISO Images`.
+    * Nous cliquons sur `Download from URL`.
+    * Nous collons l'URL de l'image Debian Netinstall : `https://cdimage.debian.org/debian-cd/current/amd64/iso-cd/debian-13.1.0-amd64-netinst.iso` (Note: la version peut changer, mais le lien reste similaire).
+    * Nous cliquons sur `Query URL` puis sur `Download`.
+
+<img alt="Capture d’écran du 2025-10-23 16-22-35" src="https://github.com/user-attachments/assets/015f5085-c369-4cc2-bb7a-c186a77e475e" />
+
+### **F. Validation de la Configuration Réseau (VLAN)**
+
+C'est l'heure du test ! Nous allons vérifier que notre Proxmox peut communiquer avec notre pfSense à travers le VLAN que nous avons configuré.
+
+1. **Création de l'interface VLAN sur Proxmox** :
+    * Nous retournons dans `System > Network`.
+    * Nous cliquons sur `Create > VLAN`.
+    * Nous configurons l'interface comme suit :
+        * **Name** : `vmnets.270` (le nommage `interface.VLAN_ID` est une convention).
+        * **VLAN Tag** : `270`.
+        * **VLAN raw device** : `vmnets` (le bridge que nous avons créé juste avant).
+        * **IPv4/CIDR** : `10.27.0.253/24` (une IP libre sur notre réseau de VMs pour tester).
+    * Nous cliquons sur `Create`, puis nous n'oublions pas de cliquer sur **`Apply Configuration`**.
+    
+<img alt="Capture d’écran du 2025-10-23 16-25-21" src="https://github.com/user-attachments/assets/c4b1ce70-b329-41be-9466-7f21b368ce57" />
+
+> Note : ne pas oublize de `Apply Configuration` et de voir le statut `Active` -> `Yes` à coté du `vmnets.270`
+
+2. **Test de connectivité (Ping)** :
+    * Nous sélectionnons notre serveur `hyps2701` et nous ouvrons le `>_ Shell`.
+    * Dans le terminal, nous lançons la commande ping vers la passerelle pfSense sur ce VLAN :
+
+        ```bash
+        ping 10.27.0.254
+        ```
+
+    * Si nous recevons des réponses, c'est un succès ! Cela signifie que notre bridge "VLAN aware" sur Proxmox et notre interface VLAN sur pfSense communiquent parfaitement.
+    
+<img alt="image" src="https://github.com/user-attachments/assets/1e7b65f4-bdef-4045-9279-740e9d2bbed8" />
+
+Notre hyperviseur Proxmox est maintenant prêt et validé. Nous avons un réseau fonctionnel et un stockage redondant. La prochaine étape sera de déployer notre toute première machine virtuelle Debian
