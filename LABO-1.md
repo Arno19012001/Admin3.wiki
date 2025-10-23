@@ -20,7 +20,7 @@ Pour cette première partie, notre objectif est de mettre en place le routeur pr
     * `net1` est sur `stuMgm` (ce sera notre interface de Management).
     * `net2` est sur `stuVmNet` (ce sera le réseau pour nos futures VMs).
     
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/3ab4e883-b582-4d8a-9341-aec962512d69" />
+<img alt="image" src="https://github.com/user-attachments/assets/3ab4e883-b582-4d8a-9341-aec962512d69" />
 
 3. **Lancement de l'installation** : Dans la console de la VM, nous avons suivi l'installeur :
     * Acceptation des conditions d'utilisation.
@@ -38,7 +38,7 @@ Après le redémarrage, nous avons configuré les interfaces depuis la console.
     * Interface optionnelle **OPT1** : `vtnet2`.
     * Nous avons ensuite validé ce choix.
    
-<img width="840" height="400" alt="Capture d'écran 2025-10-23 171917" src="https://github.com/user-attachments/assets/30607e02-32da-40c5-9ec7-9c8383b7b1d1" />
+<img alt="Capture d'écran 2025-10-23 171917" src="https://github.com/user-attachments/assets/30607e02-32da-40c5-9ec7-9c8383b7b1d1" />
 
 3. **Configuration des Adresses IP** :
     * Dans le menu principal, nous avons choisi l'option `2) Set interface(s) IP address`.
@@ -55,7 +55,7 @@ Après le redémarrage, nous avons configuré les interfaces depuis la console.
         * Configure IPv6? -> `n`
         * Enable DHCP server on LAN? -> `n`
     
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/4605b5cb-936a-4b45-b374-b768c737e7f2" />
+<img alt="image" src="https://github.com/user-attachments/assets/4605b5cb-936a-4b45-b374-b768c737e7f2" />
 
 ### **D. Configuration Avancée de pfSense (via l'interface graphique)**
 
@@ -64,7 +64,7 @@ Nous nous sommes connectés à l'interface web via `http://172.31.80.227` depuis
 1. **Renommage des Interfaces** :
     * Dans `Interfaces > Assignments`, nous avons renommé `LAN` en `MGM` et `OPT1` en `VMNET` pour que ce soit plus clair pour nous.
     
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/25ff8c75-bf2e-415e-bf30-1dcf864027d7" />
+<img alt="image" src="https://github.com/user-attachments/assets/25ff8c75-bf2e-415e-bf30-1dcf864027d7" />
 
 2. **Création du VLAN pour nos VMs** :
     * Nous sommes allés dans `Interfaces > Assignments`, onglet `VLANs`, et nous avons cliqué sur `Add`.
@@ -80,20 +80,20 @@ Nous nous sommes connectés à l'interface web via `http://172.31.80.227` depuis
         * IPv4 Address : `10.27.0.254/24`.
         * Nous avons sauvegardé et appliqué les changements.
     
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/de7876a4-c9e3-4df6-a626-39d42efd5919" />
+<img alt="image" src="https://github.com/user-attachments/assets/de7876a4-c9e3-4df6-a626-39d42efd5919" />
 
 4. **Activation du DHCP pour nos VMs** :
     * Dans `Services > DHCP Server`, onglet `OPT2`, nous avons activé le service.
     * Nous avons défini une plage d'adresses de `10.27.0.50` à `10.27.0.100` et sauvegardé.
     * Dans `System > Advanced > Networking`, choisir `Kea DHCP` pour le `Serveur Backend`.
     
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/d880dafa-44b2-447a-a0b4-efae9ed46911" />
+<img alt="image" src="https://github.com/user-attachments/assets/d880dafa-44b2-447a-a0b4-efae9ed46911" />
 
 5. **Création de la Règle de Pare-feu** :
     * Dans `Firewall > Rules`, onglet `OPT2`, nous avons ajouté une règle `Pass` pour le protocole `Any` depuis n'importe quelle source vers n'importe quelle destination, afin de tout autoriser pour le moment.
     * Nous avons sauvegardé et appliqué.
     
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/f5719487-20ef-4963-b749-aa614f3df730" />
+<img alt="image" src="https://github.com/user-attachments/assets/f5719487-20ef-4963-b749-aa614f3df730" />
 
 ---
 
