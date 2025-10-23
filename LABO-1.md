@@ -206,3 +206,20 @@ C'est l'heure du test ! Nous allons vérifier que notre Proxmox peut communiquer
 <img alt="image" src="https://github.com/user-attachments/assets/1e7b65f4-bdef-4045-9279-740e9d2bbed8" />
 
 Notre hyperviseur Proxmox est maintenant prêt et validé. Nous avons un réseau fonctionnel et un stockage redondant. La prochaine étape sera de déployer notre toute première machine virtuelle Debian
+
+3. **Test de lancement d'une VM**
+    * Nous cliquons sur `Create VM` puis rentrons les configurations comme ceci : 
+
+<img alt="Capture d’écran du 2025-10-23 17-44-24" src="https://github.com/user-attachments/assets/e7d82479-f982-4ef8-b76c-e41eaaeac829" />
+
+<img alt="Capture d’écran du 2025-10-23 17-44-27" src="https://github.com/user-attachments/assets/f9beda18-4fe3-4554-9548-f18c2da0c676" />
+
+<img alt="Capture d’écran du 2025-10-23 17-44-36" src="https://github.com/user-attachments/assets/5376498d-d23d-4265-a0d3-040d4b630e43" />
+
+<img alt="Capture d’écran du 2025-10-23 17-51-57" src="https://github.com/user-attachments/assets/33f7854f-f26b-4141-82c3-c15819d8dccd" />
+
+<img alt="Capture d’écran du 2025-10-23 17-52-05" src="https://github.com/user-attachments/assets/0bd5b994-53d4-4697-8d23-ba679dbca2d8" />
+
+    * Nous configurons la VM et pouvons tester la connexion en faisant une recherche sur google
+
+<img alt="Capture d’écran du 2025-10-23 18-09-03" src="https://github.com/user-attachments/assets/6cc04580-213a-48ac-9b36-5325cc83992a" />
