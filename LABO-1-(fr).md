@@ -24,8 +24,6 @@ Le cœur de notre réseau est notre pare-feu `fwns2701` (pfSense), qui route le 
 
 Notre hyperviseur `hyps2701` (Proxmox) est connecté à la fois au réseau de management pour son administration et à un réseau dédié aux VMs.
 
-**(Nous allons insérer ici un schéma réalisé avec un outil comme `draw.io` ou `Lucidchart` pour visualiser les connexions décrites ci-dessous)**
-
 ### **3. Plan d'Adressage IP**
 
 | Réseau (Nom logique) | Description | Adresse Réseau / CIDR | Passerelle par Défaut | Adresses Statiques Notables |
