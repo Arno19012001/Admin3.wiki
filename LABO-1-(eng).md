@@ -24,8 +24,6 @@ The core of our network is our `fwns2701` firewall (pfSense), which routes traff
 
 Our `hyps2701` hypervisor (Proxmox) is connected to both the management network for its administration and a dedicated network for VMs.
 
-**(We will insert a diagram here, created with a tool like `draw.io` or `Lucidchart`, to visualise the connections described below)**
-
 ### **3. IP Addressing Plan**
 
 | Network (Logical Name) | Description | Network Address / CIDR | Default Gateway | Notable Static Addresses |
