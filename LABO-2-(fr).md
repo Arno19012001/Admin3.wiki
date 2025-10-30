@@ -42,3 +42,92 @@ Le plan d'adressage s'est étendu pour inclure notre second hyperviseur et les r
   * **Stockage Partagé (`lvm-san-27`)** : Un nouveau stockage de type **LVM partagé** est maintenant disponible sur les deux nœuds. Il est basé sur une cible iSCSI et est destiné à héberger les disques des VMs qui nécessitent de la haute disponibilité.
 
 ---
+
+
+## **Documentation des Procédures du Labo 2**
+
+### **Partie 3 : Mise en place du Cluster Proxmox et du SAN**
+
+L'objectif de cette partie est de faire évoluer notre infrastructure d'un hyperviseur unique vers un cluster à deux nœuds avec un stockage partagé, posant ainsi les bases de la haute disponibilité.
+
+#### **A. Pré-requis : Déploiement du second hyperviseur (`hyps2702`)**
+
+1. **Installation de Proxmox** : Nous avons déployé un second serveur Proxmox (`hyps2702`) en suivant la même procédure que pour le premier (Labo 1).
+    * **Attention** : La seule différence majeure lors de l'installation est l'adressage réseau :
+        * **Hostname (FQDN)** : `hyps2702.lab.ephec-ti.be`
+        * **IP Address** : `172.31.80.127/24` (nous ajoutons 100 au dernier octet de l'IP du premier hyperviseur).
+        * **Gateway** et **DNS Server** restent `172.31.80.254`.
+2. **Configuration des Dépôts** : **Action cruciale**, nous avons modifié les dépôts `apt` sur ce nouveau serveur pour utiliser la version "no-subscription", afin de pouvoir le mettre à jour.
+3. **Création d'une seconde VM** : Pour les tests de validation, nous avons créé une seconde machine virtuelle Debian (`Deb02`) sur notre premier hyperviseur.
+
+#### **B. Préparation des Réseaux sur les deux Hyperviseurs**
+
+Avant de créer le cluster, nous devons préparer les réseaux spécialisés sur **chacun de nos deux hyperviseurs** (`hyps2701` et `hyps2702`).
+
+1. **Tableau de correspondance des interfaces** : Pour éviter les erreurs, nous avons d'abord listé les interfaces de chaque serveur.
+    *(Exemple de tableau à remplir)*
+
+    | Hyperviseur | Nom Linux | MAC Address | Réseau Logique | Bridge Proxmox |
+    | :--- | :--- | :--- | :--- | :--- |
+    | `hyps2701` | `ens18` | `BC:24:...` | Management | `vmbr0` |
+    | `hyps2701` | `ens19` | `BC:24:...` | VMs | `vmnets` |
+    | `hyps2701` | `ens20` | `BC:24:...` | Migration | `migration` |
+    | `hyps2701` | `ens21` | `BC:24:...` | SAN | `san` |
+    | `hyps2702` | `ens18` | `...` | Management | `vmbr0` |
+    | ... | ... | ... | ... | ... |
+
+2. **Création des Linux Bridges** : Dans l'interface web de chaque Proxmox (`System > Network`), nous avons créé les bridges suivants :
+    * **Bridge `san`** :
+        * **IP/CIDR** : `10.250.0.27/24` (sur hyps2701) et `10.250.0.127/24` (sur hyps2702).
+        * **Bridge ports** : L'interface physique connectée au réseau `stuSan`.
+        * **MTU** : **`9000`** (Très important pour optimiser le trafic de stockage iSCSI).
+    * **Bridge `migration`** :
+        * **IP/CIDR** : `10.250.1.27/24` (sur hyps2701) et `10.250.1.127/24` (sur hyps2702).
+        * **Bridge ports** : L'interface physique connectée au réseau `stuMig`.
+    * **Bridge `vmnets`** : Nous avons vérifié que ce bridge, créé au labo 1, existait bien sur les deux nœuds, sans IP et avec l'option "VLAN aware" cochée.
+
+3. **Application** : Après chaque configuration réseau, nous avons cliqué sur **`Apply Configuration`**.
+
+#### **C. Création du Cluster Proxmox**
+
+1. **Créer le Cluster (sur `hyps2701`)** :
+    * Nous nous sommes connectés à `hyps2701`.
+    * Dans `Datacenter > Cluster`, nous avons cliqué sur `Create Cluster`.
+    * **Cluster Name** : `cluster-27`.
+    * **Cluster Network** : Nous avons sélectionné le réseau de migration (`10.250.1.27/24`).
+2. **Joindre le Cluster (depuis `hyps2702`)** :
+    * Sur `hyps2701`, nous sommes allés dans `Datacenter > Cluster` et nous avons cliqué sur `Join Information` pour copier les informations de connexion.
+    * Nous nous sommes ensuite connectés à `hyps2702`.
+    * Dans `Datacenter > Cluster`, nous avons cliqué sur `Join Cluster`, collé les informations, et entré le mot de passe root de `hyps2701`.
+
+Après quelques instants, les deux serveurs sont apparus sous le même `Datacenter` dans l'interface web, confirmant le succès de l'opération.
+
+#### **D. Configuration du Stockage Partagé (SAN)**
+
+1. **Ajout de la Cible iSCSI** :
+    * Dans `Datacenter > Storage`, nous avons cliqué sur `Add > iSCSI`.
+    * **ID** : `san-iscsi-27`.
+    * **Portal** : `10.250.0.201` (l'IP du serveur de stockage iSCSI, dépendant de l'hyperviseur physique sur lequel nos VMs tournent).
+    * **Target** : L'outil a scanné et nous avons sélectionné la cible correspondant à notre groupe 27.
+2. **Création du Volume LVM Partagé** :
+    * Dans `Datacenter > Storage`, nous avons cliqué sur `Add > LVM`.
+    * **ID** : `lvm-san-27`.
+    * **Base storage** : Nous avons sélectionné le stockage iSCSI que nous venions d'ajouter (`san-iscsi-27`).
+    * **Volume Group** : Nous avons sélectionné le volume correspondant à notre groupe.
+    * **Shared** : **Nous avons coché cette case cruciale** pour que le stockage soit accessible par les deux nœuds.
+
+#### **E. Validation**
+
+La configuration est terminée, il est temps de la valider.
+
+1. **Migration d'une VM** :
+    * Sur `hyps2701`, nous avons fait un clic droit sur notre VM `Deb02` et choisi `Migrate`.
+    * **Target node** : `hyps2702`.
+    * **Target storage** : **`lvm-san-27`**.
+    * La migration "à froid" (la VM était éteinte) a déplacé la VM et son disque sur le nouveau nœud et le nouveau stockage.
+2. **Test de Connectivité** :
+    * Nous avons démarré nos deux VMs (`Deb01` sur `hyps2701` et `Deb02` sur `hyps2702`).
+    * Nous avons vérifié qu'elles obtenaient bien une IP de notre pfSense.
+    * Depuis la console de `Deb01`, nous avons lancé un `ping` vers l'IP de `Deb02`. Le ping a fonctionné, validant que la communication réseau est maintenue même lorsque les VMs sont sur des hyperviseurs différents.
+
+Notre cluster est maintenant pleinement fonctionnel, avec un stockage partagé permettant la migration des machines virtuelles.
