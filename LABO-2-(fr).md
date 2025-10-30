@@ -12,7 +12,7 @@ Ce document décrit l'état actuel de notre infrastructure de laboratoire. L'obj
 
 ### **2. Schéma Réseau**
 
-**(Votre schéma existant doit être mis à jour pour inclure `hyps2702`, ainsi que les deux nouveaux réseaux dédiés : le réseau SAN et le réseau de Migration, qui relient les deux hyperviseurs. Le stockage iSCSI doit apparaître comme une entité externe connectée via le réseau SAN.)**
+![labo02](https://github.com/user-attachments/assets/bb86b08e-b966-4efa-ae26-8f0c65205450)
 
 ### **3. Plan d'Adressage IP**
 
