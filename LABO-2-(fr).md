@@ -57,8 +57,13 @@ L'objectif de cette partie est de faire évoluer notre infrastructure d'un hyper
         * **Hostname (FQDN)** : `hyps2702.lab.ephec-ti.be`
         * **IP Address** : `172.31.80.127/24` (nous ajoutons 100 au dernier octet de l'IP du premier hyperviseur).
         * **Gateway** et **DNS Server** restent `172.31.80.254`.
-2. **Configuration des Dépôts** : **Action cruciale**, nous avons modifié les dépôts `apt` sur ce nouveau serveur pour utiliser la version "no-subscription", afin de pouvoir le mettre à jour.
-3. **Création d'une seconde VM** : Pour les tests de validation, nous avons créé une seconde machine virtuelle Debian (`Deb02`) sur notre premier hyperviseur.
+
+<img alt="Capture d’écran du 2025-10-30 16-38-12" src="https://github.com/user-attachments/assets/c425ad65-0958-4817-b790-c7f579e6904a" />
+
+<img alt="Capture d’écran du 2025-10-30 16-38-22" src="https://github.com/user-attachments/assets/cc71e1b3-e9d6-4c75-9627-5436fe6713c2" />
+
+
+2. **Création d'une seconde VM** : Pour les tests de validation, nous avons créé une seconde machine virtuelle Debian (`Deb02`) sur notre premier hyperviseur.
 
 #### **B. Préparation des Réseaux sur les deux Hyperviseurs**
 
@@ -86,6 +91,10 @@ Avant de créer le cluster, nous devons préparer les réseaux spécialisés sur
         * **Bridge ports** : L'interface physique connectée au réseau `stuMig`.
     * **Bridge `vmnets`** : Nous avons vérifié que ce bridge, créé au labo 1, existait bien sur les deux nœuds, sans IP et avec l'option "VLAN aware" cochée.
 
+<img alt="Capture d’écran du 2025-10-30 17-12-39" src="https://github.com/user-attachments/assets/56ab9306-1515-49be-a214-b863cd8218d5" />
+
+<img alt="Capture d’écran du 2025-10-30 17-14-51" src="https://github.com/user-attachments/assets/5d1cd818-09f7-4f90-87a0-973b839f6b24" />
+
 3. **Application** : Après chaque configuration réseau, nous avons cliqué sur **`Apply Configuration`**.
 
 #### **C. Création du Cluster Proxmox**
@@ -95,12 +104,25 @@ Avant de créer le cluster, nous devons préparer les réseaux spécialisés sur
     * Dans `Datacenter > Cluster`, nous avons cliqué sur `Create Cluster`.
     * **Cluster Name** : `cluster-27`.
     * **Cluster Network** : Nous avons sélectionné le réseau de migration (`10.250.1.27/24`).
+
+<img alt="Capture d’écran du 2025-10-30 17-16-06" src="https://github.com/user-attachments/assets/96eb763a-4323-4d84-b725-942f62a9a203" />
+
+<img alt="Capture d’écran du 2025-10-30 17-16-37" src="https://github.com/user-attachments/assets/540a81c8-0de4-41ed-9d99-2e50840d4508" />
+
 2. **Joindre le Cluster (depuis `hyps2702`)** :
     * Sur `hyps2701`, nous sommes allés dans `Datacenter > Cluster` et nous avons cliqué sur `Join Information` pour copier les informations de connexion.
     * Nous nous sommes ensuite connectés à `hyps2702`.
     * Dans `Datacenter > Cluster`, nous avons cliqué sur `Join Cluster`, collé les informations, et entré le mot de passe root de `hyps2701`.
 
+<img alt="Capture d’écran du 2025-10-30 17-17-18" src="https://github.com/user-attachments/assets/528a27b7-1410-4e54-a97a-c1c2df3b773c" />
+
+<img alt="Capture d’écran du 2025-10-30 17-18-04" src="https://github.com/user-attachments/assets/53139409-19c3-4575-a89a-63e468f3041c" />
+
+<img alt="Capture d’écran du 2025-10-30 17-19-26" src="https://github.com/user-attachments/assets/5066f9d6-9c10-486e-9c24-b7c3d935dcce" />
+
 Après quelques instants, les deux serveurs sont apparus sous le même `Datacenter` dans l'interface web, confirmant le succès de l'opération.
+
+<img alt="Capture d’écran du 2025-10-30 17-23-40" src="https://github.com/user-attachments/assets/5922f129-9d4b-4577-b963-33dc71ee593d" />
 
 #### **D. Configuration du Stockage Partagé (SAN)**
 
@@ -109,12 +131,17 @@ Après quelques instants, les deux serveurs sont apparus sous le même `Datacent
     * **ID** : `san-iscsi-27`.
     * **Portal** : `10.250.0.201` (l'IP du serveur de stockage iSCSI, dépendant de l'hyperviseur physique sur lequel nos VMs tournent).
     * **Target** : L'outil a scanné et nous avons sélectionné la cible correspondant à notre groupe 27.
+
+<img alt="Capture d’écran du 2025-10-30 17-30-45" src="https://github.com/user-attachments/assets/5c01fc97-8433-4467-a118-7b76007f68d0" />
+
 2. **Création du Volume LVM Partagé** :
     * Dans `Datacenter > Storage`, nous avons cliqué sur `Add > LVM`.
     * **ID** : `lvm-san-27`.
     * **Base storage** : Nous avons sélectionné le stockage iSCSI que nous venions d'ajouter (`san-iscsi-27`).
     * **Volume Group** : Nous avons sélectionné le volume correspondant à notre groupe.
     * **Shared** : **Nous avons coché cette case cruciale** pour que le stockage soit accessible par les deux nœuds.
+
+<img alt="Capture d’écran du 2025-10-30 17-32-39" src="https://github.com/user-attachments/assets/f5a81f3b-df13-467f-995f-60d429795e31" />
 
 #### **E. Validation**
 
