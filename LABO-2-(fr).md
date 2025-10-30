@@ -152,9 +152,20 @@ La configuration est terminée, il est temps de la valider.
     * **Target node** : `hyps2702`.
     * **Target storage** : **`lvm-san-27`**.
     * La migration "à froid" (la VM était éteinte) a déplacé la VM et son disque sur le nouveau nœud et le nouveau stockage.
+
+<img alt="image" src="https://github.com/user-attachments/assets/f7f5b8dc-57ee-4f06-8c62-4a92d0ed233f" />
+
+<img alt="image" src="https://github.com/user-attachments/assets/7504b929-7031-4661-a54e-1883236f58d4" />
+
+<img alt="image" src="https://github.com/user-attachments/assets/e608c371-1bfe-4b21-84e9-1ee2f3ac58df" />
+
 2. **Test de Connectivité** :
     * Nous avons démarré nos deux VMs (`Deb01` sur `hyps2701` et `Deb02` sur `hyps2702`).
     * Nous avons vérifié qu'elles obtenaient bien une IP de notre pfSense.
     * Depuis la console de `Deb01`, nous avons lancé un `ping` vers l'IP de `Deb02`. Le ping a fonctionné, validant que la communication réseau est maintenue même lorsque les VMs sont sur des hyperviseurs différents.
+
+<img alt="image" src="https://github.com/user-attachments/assets/920ec95f-8654-4439-a0e8-2ede62634851" />
+
+<img alt="image" src="https://github.com/user-attachments/assets/073c9631-2323-4a22-968e-1c86f20f0619" />
 
 Notre cluster est maintenant pleinement fonctionnel, avec un stockage partagé permettant la migration des machines virtuelles.
