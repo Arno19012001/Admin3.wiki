@@ -28,21 +28,20 @@ Le plan d'adressage s'est étendu pour inclure notre second hyperviseur et les r
 
 ### **4. Description des Composants Actifs**
 
-### **b) Hyperviseur : `hyps2701` et `hyps2702` (maintenant en cluster)**
+**Les hyperviseur : `hyps2701` et `hyps2702` sont maintenant en cluster**
 
 * **Système** : Proxmox Virtual Environment
 * **Cluster** : Les deux nœuds forment le cluster `cluster-27`, permettant une gestion centralisée et la migration des VMs.
 * **Configuration Réseau (identique sur les deux, IPs exceptées)** :
   * **Interface de Management (`vmbr0`)** : `172.31.80.27` pour `hyps2701` et `172.31.80.127` pour `hyps2702`.
-  * **Bridge VMs (`vmnets`)** : Bridge "VLAN aware" pour le trafic des VMs.
+  * **Bridge VMs (`vmNet`)** : Bridge "VLAN aware" pour le trafic des VMs.
   * **Bridge SAN (`san`)** : Bridge dédié au stockage, avec un **MTU de 9000**.
-  * **Bridge Migration (`migration`)** : Bridge dédié à la migration des VMs.
+  * **Bridge Migration (`mig`)** : Bridge dédié à la migration des VMs.
 * **Configuration du Stockage** :
   * **Stockage ZFS local (`zfs-data`)** : Chaque nœud conserve son stockage local redondant.
   * **Stockage Partagé (`lvm-san-27`)** : Un nouveau stockage de type **LVM partagé** est maintenant disponible sur les deux nœuds. Il est basé sur une cible iSCSI et est destiné à héberger les disques des VMs qui nécessitent de la haute disponibilité.
 
 ---
-
 
 ## **Documentation des Procédures du Labo 2**
 
@@ -62,34 +61,34 @@ L'objectif de cette partie est de faire évoluer notre infrastructure d'un hyper
 
 <img alt="Capture d’écran du 2025-10-30 16-38-22" src="https://github.com/user-attachments/assets/cc71e1b3-e9d6-4c75-9627-5436fe6713c2" />
 
-
-2. **Création d'une seconde VM** : Pour les tests de validation, nous avons créé une seconde machine virtuelle Debian (`Deb02`) sur notre premier hyperviseur.
+2. **Création d'une seconde VM** : Pour les tests de validation, nous avons créé une seconde machine virtuelle Debian (`deb02`) sur notre premier hyperviseur.
 
 #### **B. Préparation des Réseaux sur les deux Hyperviseurs**
 
 Avant de créer le cluster, nous devons préparer les réseaux spécialisés sur **chacun de nos deux hyperviseurs** (`hyps2701` et `hyps2702`).
 
 1. **Tableau de correspondance des interfaces** : Pour éviter les erreurs, nous avons d'abord listé les interfaces de chaque serveur.
-    *(Exemple de tableau à remplir)*
 
-    | Hyperviseur | Nom Linux | MAC Address | Réseau Logique | Bridge Proxmox |
+    | Hyperviseur | Nom Linux | MAC Address | Réseau Logique (Bridge Parent) | Bridge Proxmox Associé |
     | :--- | :--- | :--- | :--- | :--- |
-    | `hyps2701` | `ens18` | `BC:24:...` | Management | `vmbr0` |
-    | `hyps2701` | `ens19` | `BC:24:...` | VMs | `vmnets` |
-    | `hyps2701` | `ens20` | `BC:24:...` | Migration | `migration` |
-    | `hyps2701` | `ens21` | `BC:24:...` | SAN | `san` |
-    | `hyps2702` | `ens18` | `...` | Management | `vmbr0` |
-    | ... | ... | ... | ... | ... |
+    | **`hyps2701`** | `ens18` | `BC:24:11:44:BC:D7` | `stuMgm` | `vmbr0` |
+    | **`hyps2701`** | `ens19` | `BC:24:11:03:B0:52` | `stuVmNet` | `vmNet` |
+    | **`hyps2701`** | `ens20` | `BC:24:11:25:78:B8` | `stuMig` | `mig` |
+    | **`hyps2701`** | `ens21` | `BC:24:11:54:C3:01` | `stuSan` | `san` |
+    | **`hyps2702`** | `ens18` | `BC:24:11:1F:A2:B3` | `stuMgm` | `vmbr0` |
+    | **`hyps2702`** | `ens19` | `BC:24:11:76:84:C8` | `stuVmNet` | `vmNet` |
+    | **`hyps2702`** | `ens20` | `BC:24:11:B8:AA:F3` | `stuMig` | `mig` |
+    | **`hyps2702`** | `ens21` | `BC:24:11:0B:71:05` | `stuSan` | `san` |
 
 2. **Création des Linux Bridges** : Dans l'interface web de chaque Proxmox (`System > Network`), nous avons créé les bridges suivants :
     * **Bridge `san`** :
         * **IP/CIDR** : `10.250.0.27/24` (sur hyps2701) et `10.250.0.127/24` (sur hyps2702).
         * **Bridge ports** : L'interface physique connectée au réseau `stuSan`.
         * **MTU** : **`9000`** (Très important pour optimiser le trafic de stockage iSCSI).
-    * **Bridge `migration`** :
+    * **Bridge `mig`** :
         * **IP/CIDR** : `10.250.1.27/24` (sur hyps2701) et `10.250.1.127/24` (sur hyps2702).
         * **Bridge ports** : L'interface physique connectée au réseau `stuMig`.
-    * **Bridge `vmnets`** : Nous avons vérifié que ce bridge, créé au labo 1, existait bien sur les deux nœuds, sans IP et avec l'option "VLAN aware" cochée.
+    * **Bridge `vmNet`** : Nous avons vérifié que ce bridge, créé au labo 1, existait bien sur les deux nœuds, sans IP et avec l'option "VLAN aware" cochée.
 
 <img alt="Capture d’écran du 2025-10-30 17-12-39" src="https://github.com/user-attachments/assets/56ab9306-1515-49be-a214-b863cd8218d5" />
 
