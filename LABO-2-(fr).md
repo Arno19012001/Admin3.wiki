@@ -1,5 +1,9 @@
 # **Documentation du labo 2 - Groupe 27**
 
+**Auteurs:** Arno Stärkel et Clément Vier
+
+**Date de rédaction:** 30/10/2025
+
 Avant de détailler les procédures, mettons à jour la description de notre infrastructure pour refléter les changements majeurs de ce laboratoire.
 
 ## Infrastructure
