@@ -60,3 +60,16 @@ Pour la fenêtre send diagnostic data mettre required only puis accept. Après c
 ### Configuration du serveur Domain Controller
 
 1) Définir le nom du serveur en suivant les conventions de nommage
+2) Mettre la bonne plage horaire
+3) Pour mettre en place l'ip il faut installer les drivers virt0 uniquement si ça a pas été fait au préalable lors de l'installation du windows serveur et ensuite aller dans paramètres > Network Internet > Ethernet > IP assigment > IP : 10.27.1.1, Gateway : 10.27.1.254
+4) Après avoir mis ça en place on va vérifier la connectivité avec un ping vers google.com
+5) Redémarrez la machine pour mettre à jour son nom
+6) Mettre à jour le serveur
+
+### Configuration des rôles du Serveur
+
+1) Aller dans Manage et puis Add Roles en Features 
+### Sources
+
+https://pve.proxmox.com/wiki/Windows_2025_guest_best_practices
+
