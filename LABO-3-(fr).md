@@ -44,7 +44,8 @@ images :
 
 Création du Server
 images :
-<img alt="creation_srvs2701_04" src="https://github.com/user-attachments/assets/2ad6c62a-a827-48f6-941b-0d1bb720a7df" />
-<img alt="creation_srvs2701_03" src="https://github.com/user-attachments/assets/637669c4-df4f-41d4-b510-5d9dd784a21d" />
-<img alt="creation_srvs2701_02" src="https://github.com/user-attachments/assets/dda7f633-2890-4efe-b32b-905c70a6b55e" />
-<img alt="creation_srvs2701_01" src="https://github.com/user-attachments/assets/c75d7211-a391-4562-8405-c4d544438b3a" />
+
+
+
+
+Une fois lancé, on sélectionne français(belgique), puis on laisse les trucs par défaut et à l'étape suivante on choisit sstandard avec la version graphique
