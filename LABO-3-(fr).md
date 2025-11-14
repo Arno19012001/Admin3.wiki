@@ -48,4 +48,15 @@ images :
 
 
 
-Une fois lancé, on sélectionne français(belgique), puis on laisse les trucs par défaut et à l'étape suivante on choisit sstandard avec la version graphique
+Une fois lancé, on sélectionne français(Belgique), puis on laisse les trucs par défaut et à l'étape du choix de l'installation on choisit standard avec la version graphique.
+Pour la selection du disque il faut commencer par installer le driver nécessaire. aller dans D:\virt0scsi\2k25\amd64 puis installer le drive compatible. Ensuite le disque sera visible dans la selection.
+Continuer l'installation avec les paramètres par défauts et valider l'installation.
+
+A la fin de l'installation et du redémarrage : définir un mdp (ajouter `27` à la fin du mot de passe général pour suivre les restrictions)
+Pour déverrouiller la session il faut taper ctrl+alt+del mais pas possible au clavier donc utiliser le raccourci novnc
+On se login à notre session administrator.
+Pour la fenêtre send diagnostic data mettre required only puis accept. Après cette étape le serveur manageur se lance et on peut fermer la fenetre try windows administrator.
+
+### Configuration du serveur Domain Controller
+
+1) Définir le nom du serveur en suivant les conventions de nommage
