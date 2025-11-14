@@ -1,0 +1,50 @@
+
+### Storage Modification
+
+Allez dans la zone de stockage ZFS et vérifier qu'elle est bien vide. Ensuite aller dans hyps01 > disk > ZFS puis cliquez sur la pool que nous voulons supprimer puis en haut à droite sur le menu déroulant destroy pool ensuite retourner dans disk et wipe les disk concernés.
+
+Pour créer un nouveau directory on va dans disk directory > create directory puis on met les infos puis on prend le chemin du directory qu'on vient de créer.
+
+images :
+<img alt="creation_directory_cluster-27_02" src="https://github.com/user-attachments/assets/866246aa-db9d-4647-ae52-db03b4bec5da" />
+<img alt="creation_directory_cluster-27_01" src="https://github.com/user-attachments/assets/8be9cb8b-590f-44f4-bbef-a1b779153890" />
+<img alt="creation_directory_hyps2701_02" src="https://github.com/user-attachments/assets/88333371-46b8-40dc-b7f5-0b4a18fafde4" />
+<img alt="creation_directory_hyps2701_01" src="https://github.com/user-attachments/assets/6b7ae38e-3aec-4836-9929-c06f59bc73d2" />
+
+### Création des vlans 271 et 272
+
+Création de deux Linux Vlan sur l'hyps2701 puis création des vlans sur le fwns2701 avec activation du service DHCP et config d'une règle firewall : pass any any
+
+images :
+<img alt="creation_vlans_hyps2701_04" src="https://github.com/user-attachments/assets/80d9c67b-e143-49fc-b070-e717aaba0cc6" />
+<img alt="creation_vlans_hyps2701_03" src="https://github.com/user-attachments/assets/20595b4b-0d34-42e1-a782-ec4e4a80194d" />
+<img alt="creation_vlans_hyps2701_01" src="https://github.com/user-attachments/assets/ed61172f-5d5f-4198-a2d3-e02103fe4f4a" />
+<img alt="creation_vlans_hyps2701_02" src="https://github.com/user-attachments/assets/b63f1867-3029-4f00-ade4-19754524ac88" />
+<img alt="creation_vlans_fwns2701_04" src="https://github.com/user-attachments/assets/dfa727d0-9bf7-45c5-80e3-0a75372ed6df" />
+<img alt="creation_vlans_fwns2701_03" src="https://github.com/user-attachments/assets/7b59b61f-55e7-41fe-af73-9668e7c62afb" />
+<img alt="creation_vlans_fwns2701_01" src="https://github.com/user-attachments/assets/4c77bd0c-1d6c-4574-8bb8-5d1d6340ec75" />
+<img alt="creation_vlans_fwns2701_02" src="https://github.com/user-attachments/assets/e586142d-8e0d-4e52-805b-0f38ca84f634" />
+<img alt="creation_vlans_fwns2701_08" src="https://github.com/user-attachments/assets/cbf95e4a-9075-4941-baf5-ac865c62ef26" />
+<img alt="creation_vlans_fwns2701_07" src="https://github.com/user-attachments/assets/d7b237a5-5905-43e5-b834-e8a908b1e407" />
+<img alt="creation_vlans_fwns2701_06" src="https://github.com/user-attachments/assets/642a3384-6abc-4e8c-9842-b945dcafebc4" />
+<img alt="creation_vlans_fwns2701_05" src="https://github.com/user-attachments/assets/fd680368-a6c9-4bca-a5fa-d73db8e8838e" />
+<img alt="creation_vlans_fwns2701_12" src="https://github.com/user-attachments/assets/aca66c37-44b5-4523-8ab1-d136d2e9ebc4" />
+<img alt="creation_vlans_fwns2701_11" src="https://github.com/user-attachments/assets/62bb435d-5e86-4fed-9897-0e94bb6212dc" />
+<img alt="creation_vlans_fwns2701_10" src="https://github.com/user-attachments/assets/7dcd6a93-ac86-4d78-a772-065b46098f68" />
+<img alt="creation_vlans_fwns2701_09" src="https://github.com/user-attachments/assets/876dfd7d-0454-4034-be1b-d3413c95fd3a" />
+
+### Installation Windows
+
+Dans le directory qu'on vient de créer il faut aller dans iso image et download from url
+Il y a deux chose à télécharger : l'image de Windows Server 2025 et l'image virt0-win pour le hardware virtuel
+
+images :
+<img alt="download-iso_vort0-win_01" src="https://github.com/user-attachments/assets/e6a31c24-b6ab-42b7-9ae8-3f68adb615e8" />
+<img alt="download-iso_win-server_01" src="https://github.com/user-attachments/assets/bc10ad30-6c49-4578-87ef-f27478cd81f8" />
+
+Création du Server
+images :
+<img alt="creation_srvs2701_04" src="https://github.com/user-attachments/assets/2ad6c62a-a827-48f6-941b-0d1bb720a7df" />
+<img alt="creation_srvs2701_03" src="https://github.com/user-attachments/assets/637669c4-df4f-41d4-b510-5d9dd784a21d" />
+<img alt="creation_srvs2701_02" src="https://github.com/user-attachments/assets/dda7f633-2890-4efe-b32b-905c70a6b55e" />
+<img alt="creation_srvs2701_01" src="https://github.com/user-attachments/assets/c75d7211-a391-4562-8405-c4d544438b3a" />
