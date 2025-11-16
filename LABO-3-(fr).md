@@ -44,12 +44,18 @@ images :
 
 Création du Server
 images :
+<img alt="creation_server_05" src="https://github.com/user-attachments/assets/d9a894df-a06c-45da-ac36-45c769139a13" />
+<img alt="creation_server_04" src="https://github.com/user-attachments/assets/b1cfe3d5-b125-47bb-9fc2-6ab4de3bd1bb" />
+<img alt="creation_server_03" src="https://github.com/user-attachments/assets/00bb6a42-3c88-4354-8877-c905d2f8fdd8" />
+<img alt="creation_server_02" src="https://github.com/user-attachments/assets/f20a6438-1895-4cfd-b801-88cafe793778" />
+<img alt="creation_server_01" src="https://github.com/user-attachments/assets/b942e0f7-b735-4b54-ac7e-9ea7aa284cea" />
+<img alt="creation_server_06" src="https://github.com/user-attachments/assets/6d0d2904-947d-4a07-9d71-a5f5b1d4f372" />
 
-
-
+### Config de l'installation
 
 Une fois lancé, on sélectionne français(Belgique), puis on laisse les trucs par défaut et à l'étape du choix de l'installation on choisit standard avec la version graphique.
-Pour la selection du disque il faut commencer par installer le driver nécessaire. aller dans D:\virt0scsi\2k25\amd64 puis installer le drive compatible. Ensuite le disque sera visible dans la selection.
+Pour la selection du disque il faut commencer par installer les drivers nécessaires. Aller dans D:\vioscsi\2k25\amd64 puis installer le drive compatible. Ensuite le disque sera visible dans la selection.
+Installer encore deux drivers supplémentaires : D:\NetKVM\2k25\amd64 et D:\Balloon\2k25\amd64 pour respectivement le networking et le memory ballooning.
 Continuer l'installation avec les paramètres par défauts et valider l'installation.
 
 A la fin de l'installation et du redémarrage : définir un mdp (ajouter `27` à la fin du mot de passe général pour suivre les restrictions)
@@ -57,14 +63,35 @@ Pour déverrouiller la session il faut taper ctrl+alt+del mais pas possible au c
 On se login à notre session administrator.
 Pour la fenêtre send diagnostic data mettre required only puis accept. Après cette étape le serveur manageur se lance et on peut fermer la fenetre try windows administrator.
 
+images : 
+<img alt="installation_win_server_05_01" src="https://github.com/user-attachments/assets/056f9201-ef89-4fe2-bcc5-704a92e89661" />
+<img alt="installation_win_server_07" src="https://github.com/user-attachments/assets/c803b4b3-c207-41b7-938e-896b0c5f70c0" />
+<img alt="installation_win_server_06" src="https://github.com/user-attachments/assets/c736180a-ebe5-417d-ae6d-13a6d8f78e72" />
+<img alt="installation_win_server_05" src="https://github.com/user-attachments/assets/c3544804-2a1c-42d6-93d5-ad60bc6a7537" />
+<img alt="installation_win_server_04" src="https://github.com/user-attachments/assets/4815381a-3115-4dea-92a4-26be8fe7539d" />
+<img alt="installation_win_server_03" src="https://github.com/user-attachments/assets/e49c5cc9-4592-4803-8bd2-cb4b89625a08" />
+<img alt="installation_win_server_02" src="https://github.com/user-attachments/assets/17ade9b2-9bf7-48ef-86b2-53f230ebd5f5" />
+<img alt="installation_win_server_01" src="https://github.com/user-attachments/assets/d8ab5e62-7c3a-4b9e-96eb-9c32cd7dddb6" />
+
+
 ### Configuration du serveur Domain Controller
 
-1) Définir le nom du serveur en suivant les conventions de nommage
+1) Définir le nom du serveur en suivant les conventions de nommage ici dcss2701 : "dcs" pour Domain Controller Server, "s" pour student, "27" pour notre GID et "01" pour son id.
 2) Mettre la bonne plage horaire
-3) Pour mettre en place l'ip il faut installer les drivers virt0 uniquement si ça a pas été fait au préalable lors de l'installation du windows serveur et ensuite aller dans paramètres > Network Internet > Ethernet > IP assigment > IP : 10.27.1.1, Gateway : 10.27.1.254
+3) Pour mettre en place l'ip il faut aller dans paramètres > Network Internet > Ethernet > IP assigment > IP : 10.27.1.1, Gateway : 10.27.1.254, DNS 10.27.1.254
 4) Après avoir mis ça en place on va vérifier la connectivité avec un ping vers google.com
 5) Redémarrez la machine pour mettre à jour son nom
 6) Mettre à jour le serveur
+
+images : 
+<img alt="config_dc_06" src="https://github.com/user-attachments/assets/7631eaf2-25e6-4ea3-bfbb-9fe1f92fe2d4" />
+<img alt="config_dc_07" src="https://github.com/user-attachments/assets/67c986a4-4058-4fa8-9cdc-c2be042a4f3c" />
+<img alt="config_dc_05" src="https://github.com/user-attachments/assets/6b993364-6515-4c0e-9dd9-25bf4a32e9e8" />
+<img alt="config_dc_04" src="https://github.com/user-attachments/assets/439e12e8-6c10-496b-91d4-980f9a9173ff" />
+<img alt="config_dc_03" src="https://github.com/user-attachments/assets/c7ede73d-e770-4f92-82ff-e598f294542d" />
+<img alt="config_dc_02" src="https://github.com/user-attachments/assets/0df15a8a-9bbe-4fc8-8af8-448dd107a1ac" />
+<img alt="config_dc_01" src="https://github.com/user-attachments/assets/c270349a-76c4-48df-8282-43d70d63cb0a" />
+
 
 ### Configuration des rôles du Serveur
 
