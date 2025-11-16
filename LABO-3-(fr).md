@@ -92,6 +92,27 @@ images :
 <img alt="config_dc_02" src="https://github.com/user-attachments/assets/0df15a8a-9bbe-4fc8-8af8-448dd107a1ac" />
 <img alt="config_dc_01" src="https://github.com/user-attachments/assets/c270349a-76c4-48df-8282-43d70d63cb0a" />
 
+### Mettre à jour les drivers manquants
+Voir https://pve.proxmox.com/wiki/Windows_2025_guest_best_practices#Check_for_missing_drivers
+```
+Check for missing drivers
+
+    See also: [Paravirtualized Block Drivers for Windows](https://pve.proxmox.com/wiki/Paravirtualized_Block_Drivers_for_Windows)
+
+Unknown device in device manager
+Make sure to include subfolders
+
+Go to the Device Manager to see if there are any drivers missing. For any unknown device:
+
+    Right click an select "Update driver".
+    Select "Browse my computer for driver software".
+    Select the Driver CD. Make sure that "Include subfolders" is checked.
+    Once a driver has been found you might be prompted with a security warning asking if you "Would like to install this device software". Click "Install".
+```
+
+images : 
+<img alt="Win10_update_driver_cd_selection" src="https://github.com/user-attachments/assets/0800e5a2-f514-407e-bb09-aef5d18a8d05" />
+<img alt="Win10_unknown_dev" src="https://github.com/user-attachments/assets/a0f7f482-dbf9-4d8f-9fba-6846dfed5a90" />
 
 ### Configuration des rôles du Serveur
 
