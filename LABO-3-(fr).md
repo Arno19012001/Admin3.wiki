@@ -192,11 +192,27 @@ images :
 On configure la machine pour que l'AD soit son DNS puis on rejoint le domaine que l'on a créé précédement. Une fois rejoint, on vérifie cela depuis l'AD et on déplace la machine (dans l'ADUC) dans notre OU "AD_computers".
 
 images : 
+<img width="1920" height="1080" alt="config_clw_12" src="https://github.com/user-attachments/assets/30320aba-c26b-429d-bdd7-a069aac14c63" />
+<img width="1920" height="1080" alt="config_clw_11" src="https://github.com/user-attachments/assets/29740906-ca53-4a25-b870-17ee4ce82f58" />
+<img width="1920" height="1080" alt="config_clw_10" src="https://github.com/user-attachments/assets/35f37f16-409c-4bf9-a7fc-cade68d843dd" />
+<img width="1920" height="1080" alt="config_clw_09" src="https://github.com/user-attachments/assets/a89382ea-af24-460f-a958-6bc57cd4cbd4" />
+<img width="1920" height="1080" alt="config_clw_08" src="https://github.com/user-attachments/assets/c49da780-fad5-4d66-a9c3-b5d1b206a4d3" />
+<img width="1920" height="1080" alt="config_clw_07" src="https://github.com/user-attachments/assets/40c7599a-6ccf-4015-bdd6-f8f04c26d9c1" />
+<img width="1920" height="1080" alt="config_clw_06" src="https://github.com/user-attachments/assets/f2384223-1a26-4e07-80b4-f8825db16f51" />
+<img width="1920" height="1080" alt="config_clw_05" src="https://github.com/user-attachments/assets/dc3df06f-623d-4f27-b9d0-4dba9b9f08b1" />
+<img width="1920" height="1080" alt="config_clw_04" src="https://github.com/user-attachments/assets/cf638328-b8de-4931-b4fe-c560aaf31bc3" />
+<img width="1920" height="1080" alt="config_clw_03" src="https://github.com/user-attachments/assets/57bd8796-5096-4d62-b6bb-c039830e5f34" />
+<img width="1920" height="1080" alt="config_clw_02" src="https://github.com/user-attachments/assets/81c39907-03cb-49bf-b208-0187a53deac3" />
+<img width="1920" height="1080" alt="config_clw_01" src="https://github.com/user-attachments/assets/11e760e2-0bc6-494f-8a90-9b835d54c9be" />
 
 
 Enfin, on se connecte depuis le client workstation avec l'user "Clément" créé précédement.
 
 images : 
+<img width="1920" height="1080" alt="connexion_clw_02" src="https://github.com/user-attachments/assets/36eb3cb6-c06d-4f38-a9eb-eb6c70e68c0f" />
+<img width="1920" height="1080" alt="connexion_clw_01" src="https://github.com/user-attachments/assets/a3989e5c-bc68-4175-b889-dd2abafac31b" />
+
+### Domain Management
 
 
 ### Sources
