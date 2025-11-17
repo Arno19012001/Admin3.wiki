@@ -167,6 +167,37 @@ images :
 <img alt="config_aduc_02" src="https://github.com/user-attachments/assets/b7501f02-949b-4954-b1fc-0f318bb066a4" />
 <img alt="config_aduc_01" src="https://github.com/user-attachments/assets/78e19a70-7f6d-4093-be0b-81ae4f7d16f1" />
 
+### Création du client Workstation
+On créé un deuxième serveur windows qui servira de client à l'active directory.
+
+images : 
+<img width="1920" height="1080" alt="creation_clw_06" src="https://github.com/user-attachments/assets/bdc9287a-7c75-4d45-9abb-3031d5363ea0" />
+<img width="1920" height="1080" alt="creation_clw_05" src="https://github.com/user-attachments/assets/1bec1a0f-f210-4335-8437-ab69c2f008fe" />
+<img width="1920" height="1080" alt="creation_clw_04" src="https://github.com/user-attachments/assets/79b43da2-d06e-442e-9393-c3e1a4da6bb5" />
+<img width="1920" height="1080" alt="creation_clw_03" src="https://github.com/user-attachments/assets/35f61179-960d-4626-844a-6091fd7f3b1d" />
+<img width="1920" height="1080" alt="creation_clw_02" src="https://github.com/user-attachments/assets/05dc1ee8-7370-4186-8b0a-de7412c23292" />
+<img width="1920" height="1080" alt="creation_clw_01" src="https://github.com/user-attachments/assets/7358c2c0-4c4a-4966-94ad-ca85017a6e86" />
+
+On paramètre son installation comme le premier serveur
+
+images : 
+<img width="1920" height="1080" alt="install_clw_07" src="https://github.com/user-attachments/assets/69aaa8a6-5946-44ec-8c90-71747395b609" />
+<img width="1920" height="1080" alt="install_clw_06" src="https://github.com/user-attachments/assets/bda11fd2-9210-48bc-82c7-e8e56f24befa" />
+<img width="1920" height="1080" alt="install_clw_05" src="https://github.com/user-attachments/assets/f648b154-33ca-4619-ab8c-418cb952068c" />
+<img width="1920" height="1080" alt="install_clw_03" src="https://github.com/user-attachments/assets/ce77fa5f-a9c1-4fc4-8f00-341f48264b61" />
+<img width="1920" height="1080" alt="install_clw_04" src="https://github.com/user-attachments/assets/e1efdb14-b9a3-4ed7-81f7-4513806c70af" />
+<img width="1920" height="1080" alt="install_clw_02" src="https://github.com/user-attachments/assets/fcc651d2-fbea-4684-8f16-73843a89e7ee" />
+<img width="1920" height="1080" alt="install_clw_01" src="https://github.com/user-attachments/assets/197e0d24-f77e-4f0b-a5c5-20d299388d36" />
+
+On configure la machine pour que l'AD soit son DNS puis on rejoint le domaine que l'on a créé précédement. Une fois rejoint, on vérifie cela depuis l'AD et on déplace la machine (dans l'ADUC) dans notre OU "AD_computers".
+
+images : 
+
+
+Enfin, on se connecte depuis le client workstation avec l'user "Clément" créé précédement.
+
+images : 
+
 
 ### Sources
 
