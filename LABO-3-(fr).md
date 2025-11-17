@@ -117,7 +117,57 @@ images :
 ### Configuration des rôles du Serveur
 
 1) Aller dans Manage et puis Add Roles en Features 
+Vérifier que les dernières maj de sécurités ont été installées. Sélectionner « Role-based or feature-based ». Il faut ensuite
+sélectionner le serveur (à ce stade il ne devrait en proposer qu’un seul). Pour les roles du serveur, il faut selectionner Active Directory Domain Service, DNS Server, DHCP Server et File Server (File and Storage Services > File and iSCSI Services > File Server). Pour les features, laisser par défaut. Avancer jusqu'à l'installation et activer le redémarrage automatique puis installer.
+
+images : 
+<img alt="config_dc_09" src="https://github.com/user-attachments/assets/892b302f-fbff-4f3f-be92-cf74811e5990" />
+<img alt="config_dc_08" src="https://github.com/user-attachments/assets/6e3a71c2-1529-448e-a227-625a4fbf0b47" />
+<img alt="config_dc_07" src="https://github.com/user-attachments/assets/d45afbe8-3b18-42d3-b30d-946763b59327" />
+<img alt="config_dc_06" src="https://github.com/user-attachments/assets/a84c8202-34eb-4d83-9d31-a7ff4478076f" />
+<img alt="config_dc_05" src="https://github.com/user-attachments/assets/0c099111-47bd-4146-853f-f016b06d74d1" />
+<img alt="config_dc_04" src="https://github.com/user-attachments/assets/c5e708c8-8db2-4dbc-9e6b-0281f25f0ae8" />
+<img alt="config_dc_03" src="https://github.com/user-attachments/assets/86a196e2-cc6d-4ba2-8eb2-59cc25788008" />
+<img alt="config_dc_02" src="https://github.com/user-attachments/assets/0a7e6399-4533-43b1-abf3-92d05c94d04a" />
+<img alt="config_dc_01" src="https://github.com/user-attachments/assets/a5a5d834-99df-4327-9180-97f8c8d57a31" />
+
+2) Promouvoir notre serveur au role de domain controller
+Sélectionner "créer un nouveau domaine dans une nouvelle forêt" et choisir un FQDN : `groupe-27.lab`. On choisi le niveau fonctionnel de notre forêt, ici "Windows Server 2025". Créer un mdp de restoration pour notre DC (le même que celui du compte Administrateur local). Vous aurez probablement un avertissement qui vous dit qu’une délégation n’a pas pu être créée dans la zone parent ; c’est normal et même préférable en général. Pour des raisons de compatibilité, le domaine doit avoir un nom NetBIOS ; l’assistant le dérive à partir du nom DNS, il n’y a généralement pas de raison de le changer. Pour les emplacements des fichiers : il n’est pas essentiel de changer l’emplacement de ces dossiers. Enfin, lancer l'installation et le redémarrage automatique de notre serveur.
+
+images : 
+<img alt="config_dc_16" src="https://github.com/user-attachments/assets/1a8a1591-26af-4f4b-a07a-b3d6a954d796" />
+<img alt="config_dc_15" src="https://github.com/user-attachments/assets/4a7f4291-e266-4e00-a438-a908562b27e9" />
+<img alt="config_dc_14" src="https://github.com/user-attachments/assets/c8fad825-6fb2-423b-8aaa-3b5cb4281b1a" />
+<img alt="config_dc_13" src="https://github.com/user-attachments/assets/46555bfd-643c-49f0-b1be-7328b0c14305" />
+<img alt="config_dc_12" src="https://github.com/user-attachments/assets/fced1678-288a-4e36-ab98-b7c5bbb7d3d3" />
+<img alt="config_dc_11" src="https://github.com/user-attachments/assets/6a9d24ac-a835-470c-939c-6737332dd049" />
+<img alt="config_dc_10" src="https://github.com/user-attachments/assets/cc6c4f97-3b91-4250-9f8f-d77531c87769" />
+
+3) Vérifier l'installation du DC
+Lancer les commandes `dcdiag` et `dcdiag /test:DNS` pour vérifier la bonne installation de notre DC. Vérifier que la commande renvoie bien "passed test".
+
+4) BONUS : config DHCP
+Compléter la config de base du service DHCP en acceptant les paramètres par défaut et commit.
+
+images : 
+<img alt="config_dc_17" src="https://github.com/user-attachments/assets/852a7ed6-865e-453a-9396-f128724db36d" />
+
+### Managing AD with the ADUC Console
+A la racine de notre domaine, créer 3 OU : AD_users, AD_groups et AD_computers. Ensuite créer un user (dans AD_users) au nom de Clément et un groupe "students" (dans AD_groups). Ajouter l'utilisateur Clément au groupe students.
+
+images : 
+<img alt="config_aduc_10" src="https://github.com/user-attachments/assets/73b2d665-4a36-4940-a010-f491c9c783cc" />
+<img alt="config_aduc_09" src="https://github.com/user-attachments/assets/7731cfd3-b0cf-4494-a890-c2e1d99a6c9b" />
+<img alt="config_aduc_08" src="https://github.com/user-attachments/assets/7880b913-cf93-4a21-bedc-8d4877b65914" />
+<img alt="config_aduc_07" src="https://github.com/user-attachments/assets/36a09430-b6fc-4fa5-9415-40801aa086c8" />
+<img alt="config_aduc_06" src="https://github.com/user-attachments/assets/0ce34eaa-30a1-4a9d-b77e-f9936e1c6bda" />
+<img alt="config_aduc_05" src="https://github.com/user-attachments/assets/058750ae-e03a-4b2a-baae-21e59ae1406c" />
+<img alt="config_aduc_04" src="https://github.com/user-attachments/assets/545e3808-c0ce-4184-8849-ccd404c2bdb7" />
+<img alt="config_aduc_03" src="https://github.com/user-attachments/assets/883ef044-345f-4d00-9a16-1dcfd1e0b490" />
+<img alt="config_aduc_02" src="https://github.com/user-attachments/assets/b7501f02-949b-4954-b1fc-0f318bb066a4" />
+<img alt="config_aduc_01" src="https://github.com/user-attachments/assets/78e19a70-7f6d-4093-be0b-81ae4f7d16f1" />
+
+
 ### Sources
 
 https://pve.proxmox.com/wiki/Windows_2025_guest_best_practices
-
