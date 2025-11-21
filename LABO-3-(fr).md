@@ -1,4 +1,61 @@
-# Laboratoire 3 : Mise en place et gestion d'Active Directory
+# **Documentation du labo 3 - Groupe 27**
+
+**Auteurs:** Arno Stärkel et Clément Vier
+**Date de rédaction:** 14/11/2025
+
+## Infrastructure
+
+### **1. Introduction et Objectif**
+
+Ce document décrit l'état de notre infrastructure pour le troisième laboratoire. Après avoir établi la haute disponibilité via un cluster Proxmox et un stockage partagé (SAN), nous nous concentrons désormais sur la couche **service et annuaire**.
+
+L'objectif est de déployer un environnement **Microsoft Active Directory** complet sur Windows Server 2025. Cela implique une modification de la segmentation réseau (nouveaux VLANs) et une réorganisation du stockage local pour accueillir les images ISO volumineuses nécessaires à l'installation de Windows.
+
+### **2. Schéma Réseau**
+
+*(Insérer ici le schéma réseau mis à jour incluant les VLANs 271 et 272 si disponible, sinon garder celui du cluster en mentionnant l'ajout logique des VLANs)*
+
+### **3. Plan d'Adressage IP**
+
+Le plan d'adressage a été étendu pour inclure les sous-réseaux dédiés aux services Active Directory et aux clients Windows, assurant une isolation logique.
+
+| Réseau (Nom logique) | Description | Adresse Réseau / CIDR | Adresses Statiques Notables |
+| :--- | :--- | :--- | :--- |
+| **Management (`stuMgm`)** | Administration des hyperviseurs. | `172.31.80.0/24` | `172.31.80.27` (hyps2701) <br> `172.31.80.127` (hyps2702) |
+| **Stockage (`stuSan`)** | Trafic iSCSI. | `10.250.0.0/24` | `10.250.0.27` & `.127` |
+| **Migration (`stuMig`)** | Migration des VMs (Cluster). | `10.250.1.0/24` | `10.250.1.27` & `.127` |
+| **Servers AD (`VLAN 271`)** | **Nouveau :** Réseau dédié aux serveurs (DC). | `10.27.1.0/24` | `10.27.1.1` (dcss2701 - DC) <br> `10.27.1.254` (GW pfSense) |
+| **Clients AD (`VLAN 272`)** | **Nouveau :** Réseau pour les postes clients. | `10.27.2.0/24` | `DHCP` (Plage dynamique) <br> `10.27.2.254` (GW pfSense) |
+| **WAN (`stuWan`)** | Accès externe. | `172.31.90.0/24` | `172.31.90.27` (WAN pfSense) |
+
+### **4. Description des Composants Actifs**
+
+**Cluster Proxmox : `cluster-27`**
+
+* **Nœuds** : `hyps2701` et `hyps2702`.
+* **Réseau** : Configuration inchangée des bridges (`vmbr0`, `vmNet`, `san`, `mig`), mais le bridge `vmNet` transporte désormais les tags VLAN **271** et **272**.
+* **Passerelle (Gateway)** : Machine virtuelle **pfSense** gérant le routage inter-VLAN et le pare-feu entre les zones Servers, Clients et WAN.
+
+**Configuration du Stockage (Mise à jour Labo 3)**
+
+* **Stockage Local (Modifié)** :
+  * Le stockage ZFS local précédent a été supprimé pour libérer de l'espace.
+  * Un nouveau stockage de type **Directory** a été créé sur le disque local des hyperviseurs pour stocker les images ISO volumineuses (Windows Server 2025, VirtIO).
+* **Stockage Partagé (`lvm-san-27`)** : Toujours actif pour les disques des VMs, assurant la continuité de service.
+
+**Nouvelles Machines Virtuelles (Windows)**
+
+* **`dcss2701` (Domain Controller)** :
+  * **OS** : Windows Server 2025.
+  * **Rôle** : Contrôleur de domaine, DNS, DHCP.
+  * **IP** : `10.27.1.1` (VLAN 271).
+* **Poste Client** :
+  * **OS** : Windows Server 2025 (Rôle station de travail).
+  * **Rôle** : Client membre du domaine `groupe-27.lab`.
+  * **IP** : Dynamique (VLAN 272).
+
+---
+
 
 ## Introduction
 
