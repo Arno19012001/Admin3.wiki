@@ -13,7 +13,7 @@ L'objectif est de déployer un environnement **Microsoft Active Directory** comp
 
 ### **2. Schéma Réseau**
 
-*(Insérer ici le schéma réseau mis à jour incluant les VLANs 271 et 272 si disponible, sinon garder celui du cluster en mentionnant l'ajout logique des VLANs)*
+![labo_03](https://github.com/user-attachments/assets/113771bf-b449-40a1-ade6-dcd16f80d396)
 
 ### **3. Plan d'Adressage IP**
 
