@@ -13,7 +13,7 @@ Nous avons déployé un **second Contrôleur de Domaine** (`dcss2702`) afin de r
 
 ### **2. Schéma Réseau**
 
-*(Le schéma reste identique au précédent, avec l'ajout logique du second serveur dans le VLAN 271)*
+![labo04](https://github.com/user-attachments/assets/6f5f3230-9249-432c-b4de-e0f3c7fa35e7)
 
 ### **3. Plan d'Adressage IP**
 
