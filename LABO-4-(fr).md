@@ -1,7 +1,3 @@
-Voici la documentation complète pour le **Labo 4** (ou la suite du Labo 3 axée sur la redondance), rédigée en suivant scrupuleusement la structure que tu as fournie et en intégrant tes captures d'écran aux bons endroits.
-
-***
-
 # **Documentation du labo 4 - Groupe 27**
 
 **Auteurs:** Arno Stärkel et Clément Vier
