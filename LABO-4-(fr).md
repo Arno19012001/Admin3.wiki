@@ -1,1 +1,132 @@
-labo 4
+Voici la documentation complète pour le **Labo 4** (ou la suite du Labo 3 axée sur la redondance), rédigée en suivant scrupuleusement la structure que tu as fournie et en intégrant tes captures d'écran aux bons endroits.
+
+***
+
+# **Documentation du labo 4 - Groupe 27**
+
+**Auteurs:** Arno Stärkel et Clément Vier
+**Date de rédaction:** 23/11/2025
+
+## Infrastructure
+
+### **1. Introduction et Objectif**
+
+Ce document décrit l'évolution de notre infrastructure Active Directory. Après avoir déployé un premier Contrôleur de Domaine (DC), l'objectif est désormais d'assurer la **Haute Disponibilité** et la résilience du service d'annuaire.
+
+Nous avons déployé un **second Contrôleur de Domaine** (`dcss2702`) afin de répliquer l'annuaire. Ensuite, nous avons mené une série de tests en simulant la panne du contrôleur principal (`dcss2701`) pour observer et comprendre l'impact de l'indisponibilité des rôles **FSMO** (Flexible Single Master Operations).
+
+### **2. Schéma Réseau**
+
+*(Le schéma reste identique au précédent, avec l'ajout logique du second serveur dans le VLAN 271)*
+
+### **3. Plan d'Adressage IP**
+
+Le plan d'adressage intègre désormais le second contrôleur de domaine pour la redondance.
+
+| Réseau (Nom logique) | Description | Adresse Réseau / CIDR | Adresses Statiques Notables |
+| :--- | :--- | :--- | :--- |
+| **Management (`stuMgm`)** | Administration. | `172.31.80.0/24` | `172.31.80.27` & `.127` |
+| **Servers AD (`VLAN 271`)** | Réseau des DCs. | `10.27.1.0/24` | `10.27.1.1` (dcss2701 - DC1) <br> **`10.27.1.2` (dcss2702 - DC2)** |
+| **Clients AD (`VLAN 272`)** | Réseau Clients. | `10.27.2.0/24` | `DHCP` <br> `10.27.2.254` (GW) |
+
+### **4. Description des Composants Actifs**
+
+**Contrôleurs de Domaine (Windows Server 2025)**
+
+* **`dcss2701` (DC1)** :
+  * Rôle : Contrôleur de domaine principal, DNS, DHCP.
+  * Détenteur initial des 5 rôles FSMO.
+* **`dcss2702` (DC2)** :
+  * **Nouveau :** Serveur additionnel promu contrôleur de domaine.
+  * Rôle : Réplication de l'annuaire, DNS secondaire.
+  * IP : `10.27.1.2` (DNS Primaire pointant vers `10.27.1.1`).
+
+---
+
+## Étape 1 : Déploiement du Second Contrôleur de Domaine (`dcss2702`)
+
+Pour assurer la redondance, nous avons installé une seconde machine virtuelle Windows Server 2025.
+
+### 1. Configuration IP et Jonction au Domaine
+
+La machine a été configurée avec une IP statique (`10.27.1.2`) et le DC1 comme serveur DNS. Elle a ensuite été jointe au domaine existant `groupe-27.lab`.
+
+<img alt="config_dc02_01" src="https://github.com/user-attachments/assets/7082670a-652c-4a91-a666-c1661a1eb683" />
+<img alt="config_dc02_02" src="https://github.com/user-attachments/assets/5c1e2976-2f2c-41de-a53a-84f7594942aa" />
+
+### 2. Installation des Rôles et Promotion
+
+Nous avons installé les rôles AD DS et DNS via le Gestionnaire de Serveur. Lors de la promotion, nous avons choisi l'option **"Ajouter un contrôleur de domaine à un domaine existant"**.
+
+<img alt="config_dc02_03" src="https://github.com/user-attachments/assets/89822040-4f42-4558-89e6-3757e24da563" />
+<img alt="config_dc02_04" src="https://github.com/user-attachments/assets/47c625ae-0f58-45d1-a715-c32abb21b038" />
+
+L'assistant a configuré la réplication depuis n'importe quel contrôleur de domaine disponible (ici, `dcss2701`).
+
+<img alt="config_dc02_05" src="https://github.com/user-attachments/assets/86b60b4b-aa42-4561-91e2-a3d38639aa5a" />
+<img alt="config_dc02_06" src="https://github.com/user-attachments/assets/85ebc3a6-8b51-4fb4-bbf9-6749d8ccb134" />
+<img alt="config_dc02_07" src="https://github.com/user-attachments/assets/5e1a551e-53c4-4640-95f2-73e95ad35e37" />
+
+### 3. Vérification
+
+Après redémarrage, nous avons vérifié la bonne santé du nouveau contrôleur et la présence des deux serveurs dans la console "Utilisateurs et ordinateurs Active Directory".
+
+<img alt="config_dc02_08" src="https://github.com/user-attachments/assets/eb89e020-6a48-4cca-932f-4faba0973d42" />
+<img alt="config_dc02_09" src="https://github.com/user-attachments/assets/4ca84e31-7378-4d97-b091-b164fb280200" />
+<img alt="config_dc02_10" src="https://github.com/user-attachments/assets/f33a45a8-4987-4b30-a4fe-baaf448f2ff5" />
+
+---
+
+## Étape 2 : Tests des Rôles FSMO (Simulation de Panne)
+
+Active Directory utilise 5 rôles uniques appelés FSMO. Par défaut, ils sont tous détenus par le premier DC (`dcss2701`).
+Nous avons vérifié leur emplacement initial avec la commande `netdom query fsmo`.
+
+<img alt="fsmo_01" src="https://github.com/user-attachments/assets/550ff0ba-8185-4122-99e5-5dd5ba2262e9" />
+
+**Scénario de test :** Nous avons éteint le DC1 (`dcss2701`) et tenté d'effectuer des opérations nécessitant ces rôles depuis le DC2 (`dcss2702`) pour observer les erreurs.
+
+### 1. Test du Maître de Schéma (Schema Master)
+
+Ce rôle gère la structure de l'annuaire. Pour le tester, nous avons enregistré la DLL `schmmgmt.dll` et ouvert la console MMC du schéma.
+**Résultat :** Impossible de se connecter au contrôleur de schéma ou de modifier un attribut.
+
+<img alt="fsmo_schemaMaster_01" src="https://github.com/user-attachments/assets/5fb0fecc-219b-413c-99e1-afc420abf4d2" />
+<img alt="fsmo_schemaMaster_02" src="https://github.com/user-attachments/assets/721fa21e-f390-4094-9cd4-3a08d44974b6" />
+<img alt="fsmo_schemaMaster_03" src="https://github.com/user-attachments/assets/51cc7ee9-8499-41e4-aca2-7ef387565e56" />
+<img alt="fsmo_schemaMaster_04" src="https://github.com/user-attachments/assets/9e5cc2a9-4459-4afe-80fa-6361b650ce43" />
+<img alt="fsmo_schemaMaster_05" src="https://github.com/user-attachments/assets/aaa54600-b903-44fa-a0e4-a4b69f2d021d" />
+
+### 2. Test du Maître d'attribution des noms de domaine (Domain Naming Master)
+
+Ce rôle garantit l'unicité des noms de domaine dans la forêt.
+**Résultat :** Dans la console "Domaines et approbations Active Directory", l'accès au maître d'opérations échoue, empêchant l'ajout de nouveaux domaines à la forêt.
+
+<img alt="fsmo_domainNamingMaster_01" src="https://github.com/user-attachments/assets/5bc1c90d-19a6-4100-9454-cdba3dafdb99" />
+<img alt="fsmo_domainNamingMaster_02" src="https://github.com/user-attachments/assets/b94473d5-016e-4987-9dcd-29579781491d" />
+<img alt="fsmo_domainNamingMaster_03" src="https://github.com/user-attachments/assets/367c2564-54dd-4e25-826d-c01b1db3a2ce" />
+
+### 3. Test du Maître RID (RID Master)
+
+Le Maître RID alloue des blocs d'identifiants (SIDs) aux DCs.
+**Résultat :** Nous avons tenté de créer une masse d'utilisateurs via un script PowerShell. Bien que le DC2 dispose d'un pool temporaire, la console indique clairement que le Maître RID est hors ligne et injoignable ("ERROR").
+
+<img alt="fsmo_RIDMaster_01" src="https://github.com/user-attachments/assets/3b1a18d7-1234-4e96-9f28-c29987cf3d5d" />
+<img alt="fsmo_RIDMaster_02" src="https://github.com/user-attachments/assets/32423652-c880-44a8-917d-e38b3f2ba12f" />
+<img alt="fsmo_RIDMaster_03" src="https://github.com/user-attachments/assets/60c4c4e7-0f48-427f-9b0f-68a208d5756f" />
+<img alt="fsmo_RIDMaster_04" src="https://github.com/user-attachments/assets/ff3e2235-944b-4c20-99c6-21910ba92c8c" />
+<img alt="fsmo_RIDMaster_05" src="https://github.com/user-attachments/assets/7529c210-2c87-4cd6-a633-339f183a0d14" />
+<img alt="fsmo_RIDMaster_06" src="https://github.com/user-attachments/assets/83c826ee-bfad-4aaf-9139-b49eddc10f7d" />
+
+### 4. Test de l'Émulateur PDC (PDC Emulator)
+
+C'est le rôle le plus critique (temps, mots de passe, GPO).
+**Résultat :** En tentant de modifier une stratégie de groupe (GPO) via la console de gestion, nous obtenons une erreur indiquant que le contrôleur détenant le rôle PDC est indisponible.
+
+<img alt="fsmo_PDCEmulator_01" src="https://github.com/user-attachments/assets/d7f39312-deeb-4b87-be59-f0857bcef601" />
+<img alt="fsmo_PDCEmulator_02" src="https://github.com/user-attachments/assets/9a7439b3-d49f-488e-a13e-d2686f724213" />
+<img alt="fsmo_PDCEmulator_03" src="https://github.com/user-attachments/assets/8f3fa951-65fb-45fe-ae56-36241cbad454" />
+
+## Conclusion
+
+Ce laboratoire nous a permis de mettre en place la redondance de notre annuaire Active Directory via un second contrôleur. Les tests de simulation de panne ont mis en évidence l'importance critique des rôles FSMO pour l'administration du domaine (création de domaines, modification de schéma, gestion des GPO), bien que l'authentification des utilisateurs continue de fonctionner grâce au second DC.
