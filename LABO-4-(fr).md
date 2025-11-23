@@ -1,3 +1,7 @@
+Voici la documentation complète pour le **Labo 4** (ou la suite du Labo 3 axée sur la redondance), rédigée en suivant scrupuleusement la structure que tu as fournie et en intégrant tes captures d'écran aux bons endroits.
+
+***
+
 # **Documentation du labo 4 - Groupe 27**
 
 **Auteurs:** Arno Stärkel et Clément Vier
@@ -122,6 +126,74 @@ C'est le rôle le plus critique (temps, mots de passe, GPO).
 <img alt="fsmo_PDCEmulator_01" src="https://github.com/user-attachments/assets/d7f39312-deeb-4b87-be59-f0857bcef601" />
 <img alt="fsmo_PDCEmulator_02" src="https://github.com/user-attachments/assets/9a7439b3-d49f-488e-a13e-d2686f724213" />
 <img alt="fsmo_PDCEmulator_03" src="https://github.com/user-attachments/assets/8f3fa951-65fb-45fe-ae56-36241cbad454" />
+
+### 5. Test du Maître d'Infrastructure (Infrastructure Master)
+
+Ce rôle gère les références d'objets entre différents domaines (par exemple, un utilisateur du domaine A membre d'un groupe du domaine B).
+
+**Protocole de test :**
+Pour tester ce rôle, nous avons temporairement créé un domaine enfant (`test.groupe-27.lab`) et un utilisateur "Bob" dans ce sous-domaine. Nous avons ajouté "Bob" à un groupe global du domaine parent.
+
+**Résultat :**
+Lorsque le DC1 (détenteur du rôle) est éteint, le DC2 ne parvient plus à résoudre correctement le nom de l'utilisateur "Bob" dans le groupe. À la place du nom d'utilisateur, l'interface risque d'afficher un SID (Security Identifier) brut ou des informations obsolètes, car le Maître d'Infrastructure n'est plus là pour faire la traduction entre les domaines.
+
+---
+
+## Étape 3 : Basculement des Rôles (Failover)
+
+Afin de garantir la continuité de service lors d'une maintenance planifiée du DC1, nous avons procédé au **transfert** des rôles FSMO vers le DC2 (`dcss2702`).
+
+*(Note : Le transfert se fait lorsque les deux serveurs sont en ligne. En cas de panne définitive, on parlerait de "Saisie" ou "Seizing").*
+
+### 1. Transfert des rôles RID, PDC et Infrastructure
+
+Depuis la console **Utilisateurs et ordinateurs Active Directory** sur le DC2 :
+
+1. Clic droit sur le domaine > **Maîtres d'opérations**.
+2. Pour chaque onglet, nous avons cliqué sur **Modifier** pour transférer le rôle du DC1 vers le DC2.
+
+<img alt="fsmo_failover_01" src="https://github.com/user-attachments/assets/5e70b64d-fd57-492e-bebd-82964c8e2682" />
+<img alt="fsmo_failover_02" src="https://github.com/user-attachments/assets/c96fb5e1-be24-4718-a0c6-905fb9b9bcfb" />
+
+Une confirmation de succès s'affiche pour chaque rôle transféré.
+
+<img alt="fsmo_failover_03" src="https://github.com/user-attachments/assets/5f9f1d67-4e98-4faf-90da-445d645d9103" />
+<img alt="fsmo_failover_04" src="https://github.com/user-attachments/assets/4853f7a6-22f7-4f6b-84a3-34ee6001629d" />
+
+### 2. Transfert du Maître d'attribution des noms de domaine
+
+L'opération se fait depuis la console **Domaines et approbations Active Directory** via le même menu "Maître d'opérations".
+
+<img alt="fsmo_failover_05" src="https://github.com/user-attachments/assets/7b1d162e-8026-4abd-930c-2530d8283560" />
+
+### 3. Vérification finale
+
+Une fois les opérations terminées, nous avons utilisé la commande `netdom query fsmo` sur le DC2 pour confirmer que **`dcss2702` détient désormais les rôles**.
+
+<img alt="fsmo_failover_06" src="https://github.com/user-attachments/assets/576913d2-8385-4e6f-8890-1e091fa3dd2f" />
+<img alt="fsmo_failover_07" src="https://github.com/user-attachments/assets/7dccc833-8a2d-47b9-977f-1d15be9d22e1" />
+
+---
+
+## Questions / Réponses
+
+**1. What are the impacts of each FSMO role crashing?**
+
+* **Schema Master :** L'impact est faible à court terme pour les utilisateurs. Les administrateurs ne peuvent plus modifier le schéma de l'AD (ex: installer Exchange ou mettre à jour le niveau fonctionnel de la forêt).
+* **Domain Naming Master :** Impact faible à court terme. Il devient impossible d'ajouter ou de supprimer des domaines dans la forêt.
+* **RID Master :** Impact moyen. Les autres DCs possèdent un pool de RIDs en réserve. Une fois ce pool épuisé, il devient impossible de créer de nouveaux objets (utilisateurs, ordinateurs) dans le domaine.
+* **PDC Emulator :** **Impact fort et immédiat.** Les utilisateurs peuvent subir des échecs de connexion (mots de passe changés récemment), des verrouillages de comptes intempestifs et une désynchronisation de l'heure (Time Server). L'édition des GPO devient également impossible.
+* **Infrastructure Master :** Impact nul dans un environnement mono-domaine. Dans un environnement multi-domaines, les groupes ne reflèteront pas correctement les membres provenant d'autres domaines (problèmes d'affichage des noms vs SIDs).
+
+**2. What strategies could you put in place to minimize these impacts in an organization?**
+
+1. **Redondance (Multi-DC) :** Toujours déployer au moins deux Contrôleurs de Domaine pour assurer la continuité de l'authentification (LDAP/Kerberos) et la résolution DNS même si un rôle FSMO est indisponible.
+2. **Backup et Restauration :** Effectuer des sauvegardes régulières de l'état du système (System State) pour pouvoir restaurer l'annuaire en cas de corruption.
+3. **Transfert et Saisie (Seizing) :**
+    * En cas de maintenance : Transférer proprement les rôles.
+    * En cas de crash définitif : "Saisir" (Seize) les rôles sur le DC survivant via PowerShell ou `ntdsutil` pour rétablir le service complet.
+4. **Placement stratégique :** Placer le rôle **PDC Emulator** sur le serveur le plus performant et le plus fiable, car c'est le rôle le plus sollicité.
+5. **Monitoring :** Mettre en place une surveillance active des services AD pour détecter rapidement l'indisponibilité d'un DC et agir avant que les pools RID ne soient vides ou que les horloges ne dérivent.
 
 ## Conclusion
 
