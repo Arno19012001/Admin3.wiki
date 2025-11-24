@@ -171,6 +171,60 @@ Une fois les opérations terminées, nous avons utilisé la commande `netdom que
 
 ---
 
+## Étape 4 : Procédure de Transfert Complet des Rôles FSMO
+
+Dans un contexte professionnel, il est fréquent de devoir migrer l'intégralité des rôles FSMO vers un nouveau serveur (par exemple lors du remplacement d'un vieux contrôleur de domaine). Voici les deux méthodes pour effectuer cette opération.
+
+### Méthode 1 : Via PowerShell (Recommandée)
+
+C'est la méthode la plus rapide et la plus fiable pour transférer les 5 rôles en une seule commande.
+
+1. Ouvrir PowerShell en tant qu'**Administrateur** sur le contrôleur de domaine de destination (ou n'importe quel membre du domaine avec les outils RSAT).
+2. Exécuter la commande suivante (en remplaçant `dcss2702` par le nom du serveur cible) :
+
+    ```powershell
+    Move-ADDirectoryServerOperationMasterRole -Identity "dcss2702" -OperationMasterRole 0,1,2,3,4
+    ```
+
+    *Légende des numéros :*
+
+    * `0` : PDCEmulator
+    * `1` : RIDMaster
+    * `2` : InfrastructureMaster
+    * `3` : SchemaMaster
+    * `4` : DomainNamingMaster
+
+3. Confirmer l'opération en tapant `O` (Oui) ou `A` (Oui pour tout).
+
+### Méthode 2 : Via l'Interface Graphique (GUI)
+
+Cette méthode nécessite d'utiliser trois consoles différentes.
+
+**1. Pour les rôles RID, PDC et Infrastructure :**
+
+* Console : **Utilisateurs et ordinateurs Active Directory**.
+* Clic droit sur le domaine > **Maîtres d'opérations**.
+* Onglets : RID, Contrôleur de domaine principal, Infrastructure.
+* Action : Cliquer sur **Modifier** dans chaque onglet.
+
+**2. Pour le rôle Maître d'attribution des noms de domaine :**
+
+* Console : **Domaines et approbations Active Directory**.
+* Clic droit sur la racine "Domaines et approbations..." > **Maître d'opérations**.
+* Action : Cliquer sur **Modifier**.
+
+**3. Pour le rôle Maître de Schéma (Cas particulier) :**
+Ce rôle est caché par défaut pour éviter les modifications accidentelles.
+
+* **Étape préalable :** Ouvrir une invite de commande (CMD) en admin et taper : `regsvr32 schmmgmt.dll` (Un message de succès doit apparaître).
+* Ouvrir une console MMC vide (`Windows + R` > taper `mmc`).
+* Fichier > **Ajouter/Supprimer un composant logiciel enfichable**.
+* Sélectionner **Schéma Active Directory** et l'ajouter.
+* Clic droit sur la racine "Schéma Active Directory" > **Maître d'opérations**.
+* Action : Cliquer sur **Modifier**.
+
+---
+
 ## Questions / Réponses
 
 **1. What are the impacts of each FSMO role crashing?**
