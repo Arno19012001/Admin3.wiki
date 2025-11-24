@@ -171,6 +171,60 @@ Once the operations were completed, we used the `netdom query fsmo` command on D
 
 ---
 
+## Step 4: Complete FSMO Role Transfer Procedure
+
+In a professional context, it is common to need to migrate all FSMO roles to a new server (for example, when decommissioning an old Domain Controller). Here are the two methods to perform this operation.
+
+### Method 1: Via PowerShell (Recommended)
+
+This is the fastest and most reliable method to transfer all 5 roles in a single command.
+
+1. Open PowerShell as **Administrator** on the destination Domain Controller (or any domain member with RSAT tools installed).
+2. Run the following command (replacing `dcss2702` with the target server name):
+
+    ```powershell
+    Move-ADDirectoryServerOperationMasterRole -Identity "dcss2702" -OperationMasterRole 0,1,2,3,4
+    ```
+
+    *Number Legend:*
+
+    * `0` : PDCEmulator
+    * `1` : RIDMaster
+    * `2` : InfrastructureMaster
+    * `3` : SchemaMaster
+    * `4` : DomainNamingMaster
+
+3. Confirm the operation by typing `Y` (Yes) or `A` (Yes to All).
+
+### Method 2: Via Graphical User Interface (GUI)
+
+This method requires using three different consoles.
+
+**1. For RID, PDC, and Infrastructure roles:**
+
+* Console: **Active Directory Users and Computers**.
+* Right-click on the domain > **Operations Masters**.
+* Tabs: RID, PDC, Infrastructure.
+* Action: Click **Change** on each tab.
+
+**2. For Domain Naming Master role:**
+
+* Console: **Active Directory Domains and Trusts**.
+* Right-click on the root "Active Directory Domains and Trusts" > **Operations Master**.
+* Action: Click **Change**.
+
+**3. For Schema Master role (Special Case):**
+This role is hidden by default to prevent accidental modifications.
+
+* **Prerequisite:** Open a Command Prompt (CMD) as Admin and type: `regsvr32 schmmgmt.dll` (A success message should appear).
+* Open an empty MMC console (`Windows + R` > type `mmc`).
+* File > **Add/Remove Snap-in**.
+* Select **Active Directory Schema** and add it.
+* Right-click on the "Active Directory Schema" root > **Operations Master**.
+* Action: Click **Change**.
+
+---
+
 ## Q&A
 
 **1. What are the impacts of each FSMO role crashing?**
