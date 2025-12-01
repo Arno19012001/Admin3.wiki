@@ -105,7 +105,7 @@ Ce rôle garantit l'unicité des noms de domaine dans la forêt.
 ### 3. Test du Maître RID (RID Master)
 
 Le Maître RID alloue des blocs d'identifiants (SIDs) aux DCs.
-**Résultat :** Nous avons tenté de créer une masse d'utilisateurs via un script PowerShell. Bien que le DC2 dispose d'un pool temporaire, la console indique clairement que le Maître RID est hors ligne et injoignable ("ERROR").
+**Résultat :** Nous avons créé une dixaine d'user mais aucune erreur n'est levé. En effet, chaque domain controller à un pool de RID qui lui est propre. Tant que son pool de RID n'est pas vide le `dcss2702` n'a pas besoin de demander de nouveaux RID au RID Master.
 
 <img alt="fsmo_RIDMaster_01" src="https://github.com/user-attachments/assets/3b1a18d7-1234-4e96-9f28-c29987cf3d5d" />
 <img alt="fsmo_RIDMaster_02" src="https://github.com/user-attachments/assets/32423652-c880-44a8-917d-e38b3f2ba12f" />
