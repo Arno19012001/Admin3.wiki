@@ -105,7 +105,7 @@ This role ensures domain name uniqueness within the forest.
 ### 3. RID Master Test
 
 The RID Master allocates blocks of identifiers (SIDs) to DCs.
-**Result:** We attempted to create a mass of users via a PowerShell script. Although DC2 has a temporary pool, the console clearly indicates that the RID Master is offline and unreachable ("ERROR").
+**Result:** We have created a dozen users, but no errors have been raised. This is because each domain controller has its own RID pool. As long as its RID pool is not empty, `dcss2702` does not need to request new RIDs from the RID Master.
 
 <img alt="fsmo_RIDMaster_01" src="https://github.com/user-attachments/assets/3b1a18d7-1234-4e96-9f28-c29987cf3d5d" />
 <img alt="fsmo_RIDMaster_02" src="https://github.com/user-attachments/assets/32423652-c880-44a8-917d-e38b3f2ba12f" />
