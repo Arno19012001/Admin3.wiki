@@ -65,9 +65,13 @@ nano .env
 # Éditer le fichier de configuration
 # Dans ce fichier, il faut configurer au minimum :
 #TZ=Europe/Brussels
+#MYSQL_DATABASE=librenms
+#MYSQL_USER=librenms
 #MYSQL_PASSWORD=MonMotDePasseSolide123!
 #LNMS_PASS=MotDePassePourLInterfaceWeb
 #SNMP_COMMUNITY=public
+#PUID=1000
+#PGID=1000
 
 # 5. Lancer tous les conteneurs en arrière-plan
 docker compose up -d
