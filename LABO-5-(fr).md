@@ -62,3 +62,113 @@ sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin d
 # 4. Ajouter l'utilisateur courant au groupe 'docker' (nécessite une déconnexion/reconnexion)
 sudo usermod -aG docker $USER
 ```
+#### **C. Déploiement et Validation de LibreNMS**
+
+1. **Préparation des fichiers de configuration** :
+
+    ```bash
+    # Cloner le projet officiel et se placer dans le bon dossier
+    git clone https://github.com/librenms/docker.git
+    cd docker/examples/compose/
+
+    # Créer le fichier .env et le modifier
+    nano .env
+    ```
+
+    *Contenu minimal configuré dans `.env` :*
+
+    ```ini
+    TZ=Europe/Brussels
+    MYSQL_PASSWORD=VotreMotDePasseSolide
+    DB_PASSWORD=VotreMotDePasseSolide
+    LNMS_PASS=VotreMotDePasseAdmin
+    SNMP_COMMUNITY=public
+    ```
+
+2. **Lancement de l'application** :
+
+    ```bash
+    docker compose up -d
+    ```
+
+3. **Finalisation de l'installation** (après avoir attendu 1-2 minutes) :
+
+    ```bash
+    # Créer le schéma de la base de données
+    docker compose exec --user librenms librenms php /opt/librenms/lnms migrate --force
+
+    # Valider l'installation
+    docker compose exec --user librenms librenms php validate.php
+    ```
+
+### **Partie 5 : Configuration des Hôtes Proxmox pour le Monitoring**
+
+#### **A. Mise à Jour des Dépôts Proxmox**
+
+Pour pouvoir installer des paquets, nous avons d'abord dû configurer nos deux hyperviseurs (`hyps2701` et `hyps2702`) pour qu'ils utilisent les dépôts publics gratuits.
+
+1. **Désactivation des dépôts "Enterprise"** : Nous avons commenté le contenu des fichiers `/etc/apt/sources.list.d/pve-enterprise.sources` et `/etc/apt/sources.list.d/ceph.sources`.
+2. **Ajout des dépôts "No-Subscription"** : Nous avons créé de nouveaux fichiers de configuration (`proxmox.sources`, `ceph-public.sources`) pointant vers `http://download.proxmox.com` avec les composants `pve-no-subscription` et `no-subscription`.
+3. **Mise à niveau complète** : Nous avons ensuite mis à jour et mis à niveau les deux serveurs.
+
+    ```bash
+    apt clean
+    apt update
+    apt dist-upgrade -y
+    apt autoremove -y
+    reboot
+    ```
+
+#### **B. Installation et Configuration de l'Agent SNMP**
+
+Sur chaque hyperviseur Proxmox, nous avons installé et configuré l'agent SNMP pour qu'il réponde à notre serveur LibreNMS.
+
+```bash
+# 1. Installer le service
+apt install snmpd -y
+
+# 2. Configurer le service
+nano /etc/snmp/snmpd.conf
+```
+
+*Contenu du fichier `snmpd.conf` :*
+
+```conf
+rocommunity public 10.27.0.250
+sysLocation "EPHEC - Labo Reseaux"
+sysContact  c.vier@students.ephec.be
+```
+
+```bash
+# 3. Redémarrer et vérifier le service
+systemctl restart snmpd
+systemctl status snmpd
+```
+
+#### **C. Ajout des Hyperviseurs dans LibreNMS**
+
+Depuis l'interface web de LibreNMS (`http://10.27.0.250:8000`), nous avons ajouté nos deux hyperviseurs via le menu `Devices > Add Device`, en spécifiant leur IP de management (`172.31.80.27` et `172.31.80.127`) et la communauté SNMP `public`.
+
+<img alt="image" src="https://github.com/user-attachments/assets/9cf9ea48-f492-4b85-8707-b6f16d7b45bb" />
+
+---
+
+## **Synthèse Théorique sur SNMP (Insight)**
+
+Cette section a pour but de démontrer notre compréhension personnelle des concepts fondamentaux du protocole SNMP.
+
+### **1. OID et MIB : Le Dictionnaire de l'Appareil**
+
+### **2. Communauté et Authentification : La Sécurité de SNMP**
+
+### **3. SNMP Traps : Le Monitoring Actif vs Passif**
+
+### **4. Analyse de Trame avec Wireshark**
+
+* **Capture 1 : Une requête `GetRequest` de LibreNMS vers un Proxmox.**
+
+* **Capture 2 : La `GetResponse` correspondante du Proxmox vers LibreNMS.**
+
+---
+
+### **Bibliographie et Références**
