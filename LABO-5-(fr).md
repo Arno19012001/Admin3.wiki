@@ -161,6 +161,12 @@ Cette section a pour but de démontrer notre compréhension personnelle des conc
 
 ### **1. OID et MIB : Le Dictionnaire de l'Appareil**
 
+La MIB (Management Information Base) est une base de données virtuelles qui stocke la structure des informations de gestion d'une entité réseau de manière standardisée. Elle ne contient pas les valeurs mais bien la définition, le type, la description, leur niveau d'accès, etc, des variables. Une MIB a une arborescence en arbre allant de ISO à la variable recherchée.
+
+Un OID est l'addresse unique d'une variable de l'entité réseau dans les MIBs. Concrètement, c'est une suite de nombres séparés par des points, exemple : `1.3.6.1.2.1.1.5.0` → nom de l’équipement (sysName). Il existe des OIDs standard (qui sont les mêmes pour tout le monde) et des OIDs propriétaires (qui sont spécifique à un constructeur). Un OID peut représenter un objet unique lorsqu'il se fini par `.0` (OID dit "de base") ou une ligne de table (OID dit "d'instance"), exemple : `ifInOctets.5` = octets reçus sur l’interface numéro 5 → OID complet = `1.3.6.1.2.1.2.2.1.10.5`.
+
+Le serveur de supervision (LibreNMS) stocke les MIBs dont il a besoin pour traduire les OIDs en noms lisibles. Il transmet les OIDs sur lesquels il veut faire une action (`Get`/`GetNext`/`Set`/`Trap`) à l'agent SNMP qui lui stocke les valeurs des variables.
+
 ### **2. Communauté et Authentification : La Sécurité de SNMP**
 
 ### **3. SNMP Traps : Le Monitoring Actif vs Passif**
