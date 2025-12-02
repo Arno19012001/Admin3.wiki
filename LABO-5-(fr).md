@@ -7,3 +7,102 @@ Créer une vm debian 13 `nmss2701` sur le vlan 270 son ip fixe sera `10.27.0.250
 Une fois la vm installé, configurer l'ip pour qu'elle soit fixe et tester la connexion à internet.
 
 <img width="1920" height="1080" alt="installation_lnms_02" src="https://github.com/user-attachments/assets/152b4388-a781-4f3e-a882-927cc4d90c53" />
+
+## **Résumé des Commandes pour l'Installation de LibreNMS avec Docker**
+
+Voici la séquence de commandes à exécuter sur une machine virtuelle Debian 12 fraîchement installée pour déployer LibreNMS.
+
+### **Partie 1 : Installation de l'Environnement Docker**
+
+Ces commandes préparent le serveur pour qu'il puisse exécuter des conteneurs.
+
+```bash
+# 1. Mettre à jour le système
+sudo apt update && sudo apt upgrade -y
+
+# 2. Installer les pré-requis pour ajouter le dépôt Docker
+sudo apt install -y ca-certificates curl gnupg
+
+# 3. Ajouter la clé GPG officielle de Docker (pour la sécurité)
+sudo install -m 0755 -d /etc/apt/keyrings
+curl -fsSL https://download.docker.com/linux/debian/gpg | sudo gpg --dearmor -o /etc/apt/keyrings/docker.gpg
+sudo chmod a+r /etc/apt/keyrings/docker.gpg
+
+# 4. Ajouter le dépôt Docker aux sources du système
+echo \
+  "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/debian \
+  $(. /etc/os-release && echo "$VERSION_CODENAME") stable" | \
+  sudo tee /etc/apt/sources.list.d/docker.list > /dev/null
+
+# 5. Installer Docker Engine et Docker Compose
+sudo apt update
+sudo apt install -y docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+# 6. (TRÈS IMPORTANT) Ajouter son utilisateur au groupe docker pour ne plus avoir à utiliser 'sudo'
+sudo usermod -aG docker $USER
+
+# ==> À ce stade, il faut se DÉCONNECTER et se RECONNECTER à la session SSH.
+
+# 7. Vérifier que l'installation a réussi (sans sudo)
+docker --version
+docker compose version
+```
+
+### **Partie 2 : Déploiement de l'Application LibreNMS**
+
+Ces commandes téléchargent et lancent l'application LibreNMS.
+
+```bash
+# 1. Cloner le projet officiel depuis GitHub
+git clone https://github.com/librenms/docker.git
+
+# 2. Se placer dans le dossier de l'exemple Docker Compose
+cd docker/examples/compose/
+
+# 3. Créer le fichier de variable d'env
+nano .env
+
+# Éditer le fichier de configuration
+# Dans ce fichier, il faut configurer au minimum :
+#TZ=Europe/Brussels
+#MYSQL_PASSWORD=MonMotDePasseSolide123!
+#LNMS_PASS=MotDePassePourLInterfaceWeb
+#SNMP_COMMUNITY=public
+
+# 5. Lancer tous les conteneurs en arrière-plan
+docker compose up -d
+```
+
+### **Partie 3 : Finalisation et Validation de l'Installation**
+
+Ces commandes permettent de s'assurer que la base de données est correctement initialisée et que l'application est saine.
+
+```bash
+# 1. (Attendre 1 à 2 minutes) Créer le schéma de la base de données (les tables)
+#    La commande est exécutée en tant qu'utilisateur 'librenms' pour des raisons de sécurité.
+docker compose exec --user librenms librenms php /opt/librenms/lnms migrate --force
+
+# 2. Lancer le script de validation pour vérifier la santé de l'installation
+docker compose exec --user librenms librenms php validate.php
+
+# ==> Si tout est OK, l'application est accessible via http://<IP_DU_SERVEUR>:8000
+```
+
+### **Commandes de Gestion Utiles (En cas de problème)**
+
+Ces commandes ont été cruciales pendant notre débogage.
+
+```bash
+# Pour voir l'état de tous les conteneurs
+docker compose ps
+
+# Pour voir les logs d'un conteneur spécifique (ex: librenms)
+docker compose logs librenms
+
+# Pour arrêter et supprimer proprement tous les conteneurs de l'application
+docker compose down
+
+# (LA PLUS IMPORTANTE POUR RÉINITIALISER)
+# Pour arrêter, supprimer les conteneurs ET supprimer les volumes de données (comme la BDD)
+docker compose down -v
+```
