@@ -210,3 +210,14 @@ systemctl restart snmpd
 systemctl status snmpd
 # ==> Tu dois voir "active (running)" en vert. Appuie sur 'q' pour quitter.
 ```
+
+### Ajouter les hyp dans l'interface librenms
+
+Cliquer sur Devices > Add devices puis ajouter les infos de nos hyp 
+
+* IP : 172.31.80.(1)27
+* Community : public
+
+### Ressources
+
+https://pve.proxmox.com/wiki/Package_Repositories
