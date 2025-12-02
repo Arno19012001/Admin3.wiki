@@ -10,6 +10,8 @@ Ce document décrit l'évolution de notre infrastructure Active Directory. Aprè
 
 ### **2. Schéma Réseau**
 
+![labo_05](https://github.com/user-attachments/assets/26b7cc6c-2f5a-49e7-a667-eeb2e7409957)
+
 ### **3. Plan d'Adressage IP**
 
 | Réseau (Nom logique) | Description | Adresse Réseau / CIDR | Adresses Statiques Notables |
