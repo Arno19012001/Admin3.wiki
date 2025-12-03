@@ -187,7 +187,16 @@ Un SNMP Traps est un concept de communication asynchrone entre l'agent (qui l'in
 
 * **Capture 1 : Une requête `GetRequest` de LibreNMS vers un Proxmox.**
 
+__Dans cette capture d'écran l'on peut voir que le manager LibreNMS (`10.27.0.250`) envoie un `GetRequest` à l'`hyps2701` (`172.31.80.27`). Il demande la valeur pour l'OID `1.3.6.1.2.1.1.2.0` qui correspond au `sysObjectID` qui représente le type et le constructeur du logiciel SNMP que l'agent utilise.__
+<img alt="capture 1" src="https://github.com/user-attachments/assets/2615de28-5128-481d-b930-6f5becab829b" />
+
+> [!NOTE]
+> On peut voir que ici on utilise SNMPv2c et que le community string est visible en clair. Il a comme valeur 'public'.
+
 * **Capture 2 : La `GetResponse` correspondante du Proxmox vers LibreNMS.**
+
+_Dans cette capture d'écran c'est la réponse à la requête précédente que l'on peut voir. L'hyperviseur envoie un `GetResponse` au manager avec pour valeur un autre OID `1.3.6.1.4.1.8072.3.2.10` qui est traduit par `linux OBJECT IDENTIFIER ::= { netSnmpAgentOIDs 10 }` et qui correspond à un agent NET-SNMP standard pour Linux._
+<img alt="capture 2" src="https://github.com/user-attachments/assets/45cec148-4c40-4520-bb5c-8ed86e364676" />
 
 ---
 
