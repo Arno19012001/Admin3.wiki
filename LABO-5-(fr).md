@@ -169,9 +169,21 @@ Le serveur de supervision (LibreNMS) stocke les MIBs dont il a besoin pour tradu
 
 ### **2. Communauté et Authentification : La Sécurité de SNMP**
 
-### **3. SNMP Traps : Le Monitoring Actif vs Passif**
+En `SNMPv1`/`SNMPv2c`, il n'y a pas de réelle authentification, c'est-à-dire, il n'y a pas d'utilisateur avec mot de passe. Le seul mécanisme est la "Community string". C'est une chaine de caractères qui est partagée entre le manager et l'agent. Le manager envoie une requête à un agent avec sa community string **en clair**, l'agent la reçoit et vérifie si la community string est présente dans sa configuration. Si elle la reconnait, elle traite la requête, sinon elle l'ignore.
 
-### **4. Analyse de Trame avec Wireshark**
+### **3. Avantages de SNMPv3**
+
+Le premier avantage est que SNMPv3 est la mise en place d'utilisateurs uniques avec un système de mot de passe. Cela permet de mettre en place une preuve d'identité grâce au hash du mot de passe qui est envoyé avec la requête. Cela permet également d'avoir une granularité dans les permissions.
+
+Le deuxième avantage est l'intégrité des données. Chaque requête est signée ce qui contre les attaque "man-in-the-middle".
+
+Le troisième avantage est le chiffrement des données. Toutes les requêtes sont chiffrées et donc illisibles par un attaquant qui réussi à les intercepter.
+
+### **4. SNMP Traps : Le Monitoring Actif vs Passif**
+
+Un SNMP Traps est un concept de communication asynchrone entre l'agent (qui l'initie) et le manager. L'agent va envoyer des données au manager en fonction d'évènements sur l'entité réseau. Cela permet par exemple d'être notifié instantanément lorsqu'une entité réseau tombe ou a un erreur critique.
+
+### **5. Analyse de Trame avec Wireshark**
 
 * **Capture 1 : Une requête `GetRequest` de LibreNMS vers un Proxmox.**
 
