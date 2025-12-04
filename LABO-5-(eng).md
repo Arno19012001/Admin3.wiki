@@ -188,16 +188,16 @@ An SNMP Trap is a concept of asynchronous communication initiated by the agent. 
 
 * **Capture 1: A `GetRequest` from LibreNMS to a Proxmox server.**
 
-**In this screenshot, we can see the LibreNMS manager (`10.27.0.250`) sending a `GetRequest` to `hyps2701` (`172.31.80.27`). It is requesting the value for OID `1.3.6.1.2.1.1.2.0`, which corresponds to `sysObjectID`. This OID represents the type and manufacturer of the SNMP software that the agent is using.**
-<img alt="capture 1" src="https://github.com/user-attachments/assets/2615de28-5128-481d-b930-6f5becab829b" />
+    *In this screenshot, we can see the LibreNMS manager (`10.27.0.250`) sending a `GetRequest` to `hyps2701` (`172.31.80.27`). It is requesting the value for OID `1.3.6.1.2.1.1.2.0`, which corresponds to `sysObjectID`. This OID represents the type and manufacturer of the SNMP software that the agent is using.*
+    <img alt="capture 1" src="https://github.com/user-attachments/assets/2615de28-5128-481d-b930-6f5becab829b" />
 
-> [!NOTE]
-> We can see here that SNMPv2c is being used and that the community string is visible in cleartext, with the value 'public'.
+    > [!NOTE]
+    > We can see here that SNMPv2c is being used and that the community string is visible in cleartext, with the value 'public'.
 
 * **Capture 2: The corresponding `GetResponse` from the Proxmox server to LibreNMS.**
 
-*In this screenshot, we see the response to the previous request. The hypervisor sends a `GetResponse` to the manager with another OID as the value: `1.3.6.1.4.1.8072.3.2.10`. This is translated to `linux OBJECT IDENTIFIER ::= { netSnmpAgentOIDs 10 }` and corresponds to a standard NET-SNMP agent for Linux.*
-<img alt="capture 2" src="https://github.com/user-attachments/assets/45cec148-4c40-4520-bb5c-8ed86e364676" />
+    *In this screenshot, we see the response to the previous request. The hypervisor sends a `GetResponse` to the manager with another OID as the value: `1.3.6.1.4.1.8072.3.2.10`. This is translated to `linux OBJECT IDENTIFIER ::= { netSnmpAgentOIDs 10 }` and corresponds to a standard NET-SNMP agent for Linux.*
+    <img alt="capture 2" src="https://github.com/user-attachments/assets/45cec148-4c40-4520-bb5c-8ed86e364676" />
 
 ---
 
