@@ -157,3 +157,9 @@ Les GPO permettent une administration centralisee basee sur la structure AD.
 - Option -Force : Utilisée uniquement pour saisir (seize) un rôle si le détenteur original est définitivement hors service
 - SNMP : Protocole de surveillance. Nécessite l'installation de l'agent snmpd sur les hôtes et sa configuration (écoute IP + communauté)
 - LibreNMS : Solution de monitoring (Stack Web Nginx/PHP/MariaDB) qui découvre l'infra via SNMP
+
+### DC
+- qu'il faut une IP statique
+- que tu dois mettre les roles 
+- Mettre le DNS pour l'autre DC si tu join un domaine
+- en question supp elle m'a demandé si y avait des contraintes et donc faut parler des versions qui doivent être égale ou supérieure à celle définie pour la forêt
