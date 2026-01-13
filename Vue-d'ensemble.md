@@ -15,7 +15,7 @@ Pour l'oral, tu dois être capable de dessiner ou d'expliquer ce schéma sans h�
     - AD (DC1 + DC2) pour l'identité.
     - LibreNMS (Docker) pour le monitoring.
 
-![[labo.webp]]
+![labo_05](https://github.com/user-attachments/assets/26b7cc6c-2f5a-49e7-a667-eeb2e7409957)
 
 ---
 
